@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>CrediControl - Gestión de Financiamiento</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 pb-24">
+
+  <!-- TOP NAVBAR -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="bg-emerald-500 text-slate-950 p-2 rounded-xl shadow-sm">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">CrediControl</h1>
+          <div id="storage-badge" class="flex items-center gap-1 text-[11px] font-medium text-emerald-400">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>Guardado en dispositivo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" onclick="openAlertsModal()" class="relative p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-slate-200" title="Centro de Alertas y Cobros">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span id="alert-badge" class="hidden absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900">0</span>
+        </button>
+
+        <button type="button" onclick="openBackupModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 transition text-xs font-semibold text-slate-200" title="Respaldo y Datos">
+          <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+          <span class="hidden sm:inline">Respaldo</span>
+        </button>
+
+        <button type="button" onclick="openNewClientModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 transition text-xs sm:text-sm font-bold text-slate-950 shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          <span>Nuevo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- WARNING BANNER FOR IN-APP WEBVIEW (WHATSAPP/TELEGRAM) -->
+    <div id="webview-warning" class="hidden bg-amber-500 text-slate-950 px-4 py-2 text-xs font-medium">
+      <div class="max-w-5xl mx-auto flex items-start gap-2">
+        <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <p>
+          <strong>Atención:</strong> Abriste este archivo desde un visor temporal (WhatsApp/Telegram). Para que tus clientes no se borren al cerrar, ábrelo desde tu carpeta <strong>Descargas</strong> usando <strong>Google Chrome</strong> y añádelo a tu pantalla de inicio.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 mb-1">
+          <span class="text-xs font-medium">Por Cobrar Total</span>
+          <svg class="w-4 h-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </div>
+        <p id="kpi-total-debt" class="text-xl sm:text-2xl font-extrabold text-slate-900">$0.00</p>
+        <p id="kpi-capital-sub" class="text-[11px] text-slate-400 mt-0.5">Capital: $0.00</p>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 mb-1">
+          <span class="text-xs font-medium">Cobrado Total</span>
+          <svg class="w-4 h-4 text-sky-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+        </div>
+        <p id="kpi-total-paid" class="text-xl sm:text-2xl font-extrabold text-sky-600">$0.00</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Histórico recibido</p>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 mb-1">
+          <span class="text-xs font-medium">Cuentas Activas</span>
+          <svg class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <p id="kpi-active-count" class="text-xl sm:text-2xl font-extrabold text-slate-900">0</p>
+        <p id="kpi-paid-count" class="text-[11px] text-slate-400 mt-0.5">0 pagados</p>
+      </div>
+
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 mb-1">
+          <span class="text-xs font-medium">En Mora / Cobrar</span>
+          <svg class="w-4 h-4 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        </div>
+        <p id="kpi-overdue-count" class="text-xl sm:text-2xl font-extrabold text-rose-600">0</p>
+        <p id="kpi-blocked-count" class="text-[11px] text-slate-400 mt-0.5">0 bloqueados</p>
+      </div>
+    </section>
+
+    <!-- SEARCH AND FILTERS -->
+    <section class="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input
+          type="text"
+          id="search-input"
+          oninput="renderClients()"
+          placeholder="Buscar por nombre, cédula, teléfono, equipo o IMEI/serial..."
+          class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition"
+        />
+      </div>
+
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button type="button" onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition">Todos</button>
+        <button type="button" onclick="setFilter('overdue')" data-filter="overdue" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition">En Mora / Cobrar</button>
+        <button type="button" onclick="setFilter('uptodate')" data-filter="uptodate" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition">Al Día</button>
+        <button type="button" onclick="setFilter('blocked')" data-filter="blocked" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition">Bloqueados / Retiro</button>
+        <button type="button" onclick="setFilter('paid')" data-filter="paid" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition">Pagados</button>
+      </div>
+    </section>
+
+    <!-- CLIENT LIST -->
+    <section id="clients-list" class="space-y-3"></section>
+
+  </main>
+
+  <!-- MODAL: NEW / EDIT CLIENT -->
+  <div id="modal-client" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+          </div>
+          <div>
+            <h2 id="modal-client-title" class="font-bold text-base text-slate-900">Registrar Nuevo Financiamiento</h2>
+            <p class="text-xs text-slate-500">Datos del cliente, equipo y cargo semanal</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('modal-client')" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-client" onsubmit="saveClient(event)" class="p-5 overflow-y-auto space-y-5">
+        <input type="hidden" id="client-id" />
+
+        <!-- CLIENT INFO -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Datos del Cliente</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre y Apellido *</label>
+              <input type="text" id="c-name" required placeholder="Ej. Carlos Mendoza" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cédula / Documento *</label>
+              <div class="flex gap-1.5">
+                <select id="c-doc-type" class="px-2.5 py-2 border border-slate-200 rounded-xl text-sm bg-slate-50 font-semibold">
+                  <option value="V-">V-</option>
+                  <option value="E-">E-</option>
+                  <option value="J-">J-</option>
+                  <option value="P-">P-</option>
+                </select>
+                <input type="text" id="c-doc-num" required placeholder="18456789" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono WhatsApp *</label>
+              <input type="tel" id="c-phone" required placeholder="Ej. 04141234567" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Teléfono Familiar / Referencia</label>
+              <input type="tel" id="c-phone-alt" placeholder="Opcional (en caso de atraso)" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Dirección Detallada *</label>
+            <input type="text" id="c-address" required placeholder="Sector, calle, casa/edificio, punto de referencia..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Notas / Lugar de Trabajo (Opcional)</label>
+            <input type="text" id="c-notes" placeholder="Ej. Trabaja en el mercado municipal, recomendado por..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- EQUIPMENT & FINANCING -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Artículo y Condiciones de Crédito</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría *</label>
+              <select id="e-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="Celular">Celular / Smartphone</option>
+                <option value="Línea Blanca">Línea Blanca (Nevera, Lavadora...)</option>
+                <option value="TV / Audio">TV / Audio / Electrónica</option>
+                <option value="Climatización">Climatización (Aire, Ventilador)</option>
+                <option value="Cocina">Cocina / Pequeños Electrodomésticos</option>
+                <option value="Otro">Otro Artículo</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Marca y Modelo del Equipo *</label>
+              <input type="text" id="e-model" required placeholder="Ej. Redmi Note 13 / Nevera Samsung 14p" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">IMEI / Serial / N° Factura</label>
+              <input type="text" id="e-serial" placeholder="Ej. 354892104567890" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha de Entrega *</label>
+              <input type="date" id="e-date" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Precio del Equipo ($) *</label>
+              <input type="number" step="0.01" min="1" id="e-price" required oninput="updateInitialHint()" placeholder="0.00" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cuota Inicial ($)</label>
+              <input type="number" step="0.01" min="0" id="e-initial" value="0" oninput="updateInitialHint()" placeholder="0.00" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Cargo Semanal ($)</label>
+              <input type="number" step="0.01" min="0" id="e-weekly" value="7" required class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-amber-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div id="initial-alert-box" class="hidden sm:col-span-3 flex items-center gap-2 text-xs font-medium text-amber-800 bg-amber-100/80 px-3 py-2 rounded-xl border border-amber-200">
+              <span>Este artículo supera los <strong>$200</strong>: se recomienda solicitar cuota inicial (opcional).</span>
+            </div>
+
+            <div class="sm:col-span-3 flex items-center justify-between text-xs pt-1 border-t border-slate-200">
+              <span class="text-slate-500">Capital inicial financiado:</span>
+              <span id="calc-financed-preview" class="font-extrabold text-sm text-slate-900">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-client')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm transition">
+            Guardar Cliente
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CLIENT DETAIL & TIMELINE -->
+  <div id="modal-detail" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-3xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[94vh] flex flex-col overflow-hidden">
+      <div id="detail-header" class="px-5 py-4 border-b border-slate-100 bg-slate-900 text-white flex items-start justify-between gap-3"></div>
+      <div id="detail-body" class="p-5 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTER PAYMENT -->
+  <div id="modal-payment" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-emerald-50">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">Registrar Abono / Pago</h2>
+          <p id="pay-client-subtitle" class="text-xs text-slate-600"></p>
+        </div>
+        <button type="button" onclick="closeModal('modal-payment')" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-payment" onsubmit="submitPayment(event)" class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="pay-client-id" />
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
+          <div>
+            <span class="text-slate-500 block">Cargos semanales pendientes:</span>
+            <strong id="pay-due-weekly" class="text-amber-700 text-sm">$0.00</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-500 block">Deuda Total Actual:</span>
+            <strong id="pay-due-total" class="text-slate-900 text-sm">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Método de Pago *</label>
+            <select id="pay-method" onchange="toggleBsFields()" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <option value="Pago Móvil">Pago Móvil (Bs.)</option>
+              <option value="Transferencia Bs.">Transferencia Bancaria (Bs.)</option>
+              <option value="Efectivo ($)">Efectivo Dólares ($)</option>
+              <option value="Efectivo (Bs.)">Efectivo Bolívares (Bs.)</option>
+              <option value="Zelle">Zelle ($)</option>
+              <option value="Binance / USDT">Binance / USDT</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Fecha del Pago *</label>
+            <input type="date" id="pay-date" required class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- BS CONVERSION FIELDS -->
+        <div id="bs-conversion-box" class="grid grid-cols-2 gap-3 bg-sky-50/70 p-3 rounded-xl border border-sky-200">
+          <div>
+            <label class="block text-xs font-semibold text-sky-900 mb-1">Monto en Bolívares (Bs.)</label>
+            <input type="number" step="0.01" min="0" id="pay-bs-amount" oninput="calcBsToUsd()" placeholder="Ej. 1500.00" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sky-900 mb-1">Tasa del Día (Bs/$)</label>
+            <input type="number" step="0.01" min="0.01" id="pay-bs-rate" oninput="calcBsToUsd()" placeholder="Ej. 52.50" class="w-full px-3 py-2 bg-white border border-sky-200 rounded-xl text-sm focus:ring-2 focus:ring-sky-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Monto Acreditado en USD ($) *</label>
+            <input type="number" step="0.01" min="0.01" id="pay-usd" required oninput="previewAllocation()" placeholder="Ej. 20.00" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-base font-extrabold text-emerald-700 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">N° de Referencia / Comprobante</label>
+            <input type="text" id="pay-ref" placeholder="Últimos 4-6 dígitos o código" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div id="pay-allocation-preview" class="text-xs bg-emerald-50/70 text-emerald-900 px-3 py-2 rounded-xl border border-emerald-200">
+          Ingresa un monto para ver cuánto cubre de la semana y cuánto baja el capital.
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Captura / Foto del Comprobante (Opcional)</label>
+          <input type="file" id="pay-receipt-img" accept="image/*" onchange="handleReceiptImage(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200" />
+          <div id="pay-img-preview-wrap" class="hidden mt-2 relative inline-block">
+            <img id="pay-img-preview" class="h-24 rounded-xl border border-slate-200 object-cover" />
+            <button type="button" onclick="clearReceiptImage()" class="absolute -top-2 -right-2 bg-rose-500 text-white rounded-full px-2 py-0.5 text-xs font-bold shadow">X</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nota del abono (Opcional)</label>
+          <input type="text" id="pay-note" placeholder="Ej. Pagó la semana y abonó $13 extra a capital" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-payment')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-emerald-500 hover:bg-emerald-600 text-slate-950 shadow-sm transition">
+            Confirmar Pago
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DIGITAL RECEIPT -->
+  <div id="modal-receipt" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+      <div id="receipt-content" class="p-6 bg-white space-y-4"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeModal('modal-receipt')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Cerrar</button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-copy-receipt" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white hover:bg-slate-700 transition">
+            Copiar Texto
+          </button>
+          <a id="btn-wa-receipt" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition">
+            Enviar WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ALERTS & OVERDUE CENTER -->
+  <div id="modal-alerts" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-rose-50">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">Centro de Alertas y Cobros</h2>
+          <p class="text-xs text-slate-600">Clientes con cargo semanal vencido o en mora</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-alerts')" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <span class="text-xs text-slate-600 font-medium">Envíate la lista completa de cobranza del día:</span>
+          <button type="button" onclick="sendDailySummaryWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition">
+            Resumen Diario por WhatsApp
+          </button>
+        </div>
+
+        <div id="alerts-list" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BACKUP & DATA -->
+  <div id="modal-backup" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h2 class="font-bold text-base text-slate-900">Respaldo y Almacenamiento</h2>
+          <p class="text-xs text-slate-500">Protege los datos de tus clientes</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-backup')" class="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+          <p class="font-bold text-slate-800">Consejo para uso en teléfono:</p>
+          <p>Los datos se guardan automáticamente en este navegador. Descarga un respaldo periódicamente para conservar una copia de seguridad si cambias de teléfono.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" onclick="exportBackupJSON()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            <span>Descargar Respaldo (.json)</span>
+          </button>
+
+          <label class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 text-xs font-bold cursor-pointer transition">
+            <span>Restaurar Respaldo (.json)</span>
+            <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+          </label>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="loadManualDemoData()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold transition">
+            Cargar datos de prueba
+          </button>
+
+          <button type="button" onclick="clearAllData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">
+            Borrar todo
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE VIEWER -->
+  <div id="modal-image" class="hidden fixed inset-0 bg-slate-950/85 z-50 flex items-center justify-center p-4" onclick="closeModal('modal-image')">
+    <div class="max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-700">Comprobante Adjunto</span>
+        <button type="button" onclick="closeModal('modal-image')" class="p-1 text-slate-400 hover:text-slate-700">X</button>
+      </div>
+      <div class="p-3 bg-slate-900 flex justify-center">
+        <img id="viewer-img-tag" class="max-h-[75vh] object-contain rounded-lg" />
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PERSISTENT STORAGE LAYER (localStorage + IndexedDB + Memory Fallback)
+    // =========================================================================
+    const STORAGE_KEY = 'credicontrol_db_v2';
+    const IDB_NAME = 'CrediControlDB';
+    const IDB_STORE = 'stateStore';
+    let appState = { clients: [] };
+    let currentFilter = 'all';
+    let tempReceiptImageBase64 = null;
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject('No IDB');
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveToIDB(data) {
+      try {
+        const db = await openIDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    async function loadFromIDB() {
+      try {
+        const db = await openIDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function persistState() {
+      const serialized = JSON.stringify(appState);
+      let lsOk = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+        lsOk = true;
+      } catch (e) {}
+      await saveToIDB(appState);
+      updateStorageBadge(lsOk);
+    }
+
+    async function initStorage() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!loaded || !Array.isArray(loaded.clients)) {
+        const idbData = await loadFromIDB();
+        if (idbData && Array.isArray(idbData.clients)) {
+          loaded = idbData;
+        }
+      }
+
+      if (loaded && Array.isArray(loaded.clients)) {
+        appState = loaded;
+      } else {
+        appState = { clients: [] };
+      }
+
+      detectEnvironment();
+      syncAllClientsWeeklyCharges();
+      renderClients();
+    }
+
+    function detectEnvironment() {
+      const ua = navigator.userAgent || '';
+      const isInApp = /WhatsApp|Telegram|FBAN|FBAV|Instagram|Line|wv/i.test(ua) || window.location.protocol === 'content:';
+      if (isInApp) {
+        document.getElementById('webview-warning').classList.remove('hidden');
+        updateStorageBadge(false, 'Visor temporal (Abrir en Chrome)');
+      } else {
+        updateStorageBadge(true);
+      }
+    }
+
+    function updateStorageBadge(ok, customMsg) {
+      const badge = document.getElementById('storage-badge');
+      if (!badge) return;
+      if (!ok || customMsg) {
+        badge.className = 'flex items-center gap-1 text-[11px] font-medium text-amber-400';
+        badge.innerHTML = '<span>' + (customMsg || 'Usar Respaldo .json') + '</span>';
+      } else {
+        badge.className = 'flex items-center gap-1 text-[11px] font-medium text-emerald-400';
+        badge.innerHTML = '<span>Guardado en dispositivo</span>';
+      }
+    }
+
+    // =========================================================================
+    // WEEKLY CHARGES & FINANCIAL LOGIC ($7/WEEK + OPEN CAPITAL PAYMENTS)
+    // =========================================================================
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function daysBetween(startDateStr, endDateStr) {
+      const start = new Date(startDateStr + 'T00:00:00');
+      const end = new Date(endDateStr + 'T00:00:00');
+      return Math.floor((end - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function syncClientCharges(client) {
+      if (client.status === 'paid') return false;
+      const today = getTodayISO();
+      const totalDays = Math.max(0, daysBetween(client.deliveryDate, today));
+      const expectedWeeks = Math.floor(totalDays / 7) + (client.manualExtraWeeks || 0);
+      const currentGenerated = client.generatedWeeks || 0;
+
+      if (expectedWeeks > currentGenerated) {
+        const newWeeks = expectedWeeks - currentGenerated;
+        for (let i = 1; i <= newWeeks; i++) {
+          const weekNum = currentGenerated + i;
+          const fee = Number(client.weeklyFee || 7);
+          client.weeklyDue = Number((client.weeklyDue + fee).toFixed(2));
+          client.timeline.unshift({
+            id: 'wk_' + Date.now() + '_' + weekNum,
+            type: 'weekly_charge',
+            date: today,
+            amount: fee,
+            note: 'Cargo semanal #' + weekNum + ' generado automáticamente'
+          });
+        }
+        client.generatedWeeks = expectedWeeks;
+        return true;
+      }
+      return false;
+    }
+
+    function syncAllClientsWeeklyCharges() {
+      let changed = false;
+      appState.clients.forEach(c => {
+        if (syncClientCharges(c)) changed = true;
+      });
+      if (changed) persistState();
+    }
+
+    function addManualWeek(clientId) {
+      const client = appState.clients.find(c => c.id === clientId);
+      if (!client || client.status === 'paid') return;
+      client.manualExtraWeeks = (client.manualExtraWeeks || 0) + 1;
+      syncClientCharges(client);
+      persistState();
+      renderClients();
+      openClientDetail(clientId);
+    }
+
+    function getClientMetrics(client) {
+      const totalDebt = Number((client.capitalRemaining + client.weeklyDue).toFixed(2));
+      const totalPaid = client.payments.reduce((acc, p) => acc + Number(p.amountUsd), 0);
+      const lastPaymentDate = client.payments.length > 0 ? client.payments[0].date : client.deliveryDate;
+      const daysSinceLastActivity = Math.max(0, daysBetween(lastPaymentDate, getTodayISO()));
+      const isPaidOff = totalDebt <= 0.009 || client.status === 'paid';
+      const isOverdue = !isPaidOff && (client.weeklyDue > 0 || daysSinceLastActivity >= 7);
+
+      let badgeLabel = 'Al Día';
+      let badgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      let categoryKey = 'uptodate';
+
+      if (isPaidOff) {
+        badgeLabel = 'Pagado / Liberado';
+        badgeClass = 'bg-sky-100 text-sky-800 border-sky-200';
+        categoryKey = 'paid';
+      } else if (client.status === 'blocked') {
+        badgeLabel = 'Bloqueado (MDM)';
+        badgeClass = 'bg-slate-900 text-rose-400 border-slate-800';
+        categoryKey = 'blocked';
+      } else if (client.status === 'repo') {
+        badgeLabel = 'En Gestión de Retiro';
+        badgeClass = 'bg-purple-100 text-purple-800 border-purple-200';
+        categoryKey = 'blocked';
+      } else if (isOverdue) {
+        badgeLabel = client.weeklyDue > 0 ? 'Debe $' + client.weeklyDue.toFixed(2) + ' sem.' : daysSinceLastActivity + 'd sin abono';
+        badgeClass = 'bg-rose-100 text-rose-800 border-rose-200';
+        categoryKey = 'overdue';
+      }
+
+      return {
+        totalDebt,
+        totalPaid,
+        daysSinceLastActivity,
+        isPaidOff,
+        isOverdue,
+        badgeLabel,
+        badgeClass,
+        categoryKey
+      };
+    }
+
+    // =========================================================================
+    // RENDERING DASHBOARD & CLIENT CARDS
+    // =========================================================================
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filter) {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white whitespace-nowrap transition';
+        } else {
+          btn.className = 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap transition';
+        }
+      });
+      renderClients();
+    }
+
+    function renderClients() {
+      const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const listEl = document.getElementById('clients-list');
+
+      let totalDebtSum = 0;
+      let totalCapitalSum = 0;
+      let totalPaidSum = 0;
+      let activeCount = 0;
+      let paidCount = 0;
+      let overdueCount = 0;
+      let blockedCount = 0;
+      const alertClients = [];
+
+      appState.clients.forEach(c => {
+        const m = getClientMetrics(c);
+        totalPaidSum += m.totalPaid + Number(c.initialPayment || 0);
+        if (m.isPaidOff) {
+          paidCount++;
+        } else {
+          activeCount++;
+          totalDebtSum += m.totalDebt;
+          totalCapitalSum += Number(c.capitalRemaining);
+          if (m.isOverdue) {
+            overdueCount++;
+            alertClients.push({ client: c, metrics: m });
+          }
+          if (c.status === 'blocked' || c.status === 'repo') {
+            blockedCount++;
+          }
+        }
+      });
+
+      document.getElementById('kpi-total-debt').textContent = '$' + totalDebtSum.toFixed(2);
+      document.getElementById('kpi-capital-sub').textContent = 'Capital: $' + totalCapitalSum.toFixed(2);
+      document.getElementById('kpi-total-paid').textContent = '$' + totalPaidSum.toFixed(2);
+      document.getElementById('kpi-active-count').textContent = activeCount;
+      document.getElementById('kpi-paid-count').textContent = paidCount + ' pagados';
+      document.getElementById('kpi-overdue-count').textContent = overdueCount;
+      document.getElementById('kpi-blocked-count').textContent = blockedCount + ' bloqueados/retiro';
+
+      const alertBadge = document.getElementById('alert-badge');
+      if (alertClients.length > 0) {
+        alertBadge.textContent = alertClients.length;
+        alertBadge.classList.remove('hidden');
+      } else {
+        alertBadge.classList.add('hidden');
+      }
+
+      const filtered = appState.clients.filter(c => {
+        const m = getClientMetrics(c);
+        if (currentFilter !== 'all' && m.categoryKey !== currentFilter) return false;
+        if (!query) return true;
+        const haystack = `${c.name} ${c.docType}${c.docNum} ${c.phone} ${c.model} ${c.serial} ${c.category}`.toLowerCase();
+        return haystack.includes(query);
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-slate-300 p-10 text-center space-y-3">
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm">No hay clientes para mostrar</h3>
+              <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                ${appState.clients.length === 0
+                  ? 'Aún no has registrado financiamientos. Toca el botón "+ Nuevo" arriba a la derecha para agregar tu primer cliente.'
+                  : 'Ningún cliente coincide con el filtro o búsqueda actual.'}
+              </p>
+            </div>
+            ${appState.clients.length === 0 ? `
+              <button type="button" onclick="openNewClientModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs shadow-xs hover:bg-emerald-400 transition">
+                <span>+ Registrar Primer Cliente</span>
+              </button>
+            ` : ''}
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => {
+        const m = getClientMetrics(c);
+        const progressPct = c.financedCapital > 0
+          ? Math.min(100, Math.max(0, Math.round(((c.financedCapital - c.capitalRemaining) / c.financedCapital) * 100)))
+          : 100;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs hover:border-slate-300 transition p-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-slate-900 text-base">${escapeHtml(c.name)}</h3>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${m.badgeClass}">
+                    ${m.badgeLabel}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 flex items-center gap-1.5 flex-wrap">
+                  <span class="font-medium text-slate-700">${escapeHtml(c.category)}: ${escapeHtml(c.model)}</span>
+                  ${c.serial ? `<span class="text-slate-400">• ID: ${escapeHtml(c.serial)}</span>` : ''}
+                </p>
+              </div>
+
+              <div class="text-right">
+                <span class="text-[11px] text-slate-400 block">Deuda Total</span>
+                <span class="text-lg font-extrabold ${m.isPaidOff ? 'text-sky-600' : 'text-slate-900'}">$${m.totalDebt.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <!-- BREAKDOWN BAR -->
+            <div class="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <span class="text-slate-400 block text-[11px]">Capital Equipo</span>
+                <strong class="text-slate-800">$${Number(c.capitalRemaining).toFixed(2)}</strong>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[11px]">Cargo Semanal ($${c.weeklyFee})</span>
+                <strong class="${c.weeklyDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">$${Number(c.weeklyDue).toFixed(2)}</strong>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-400 block text-[11px]">Avance Capital</span>
+                <strong class="text-slate-700">${progressPct}%</strong>
+              </div>
+            </div>
+
+            <!-- PROGRESS -->
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+              <div class="h-full ${m.isPaidOff ? 'bg-sky-500' : 'bg-emerald-500'} rounded-full" style="width: ${progressPct}%"></div>
+            </div>
+
+            <!-- QUICK ACTIONS -->
+            <div class="mt-3.5 flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="sendWhatsAppReminder('${c.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+                  Cobrar WA
+                </button>
+
+                ${!m.isPaidOff ? `
+                  <button type="button" onclick="openPaymentModal('${c.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                    + Abonar
+                  </button>
+                ` : ''}
+              </div>
+
+              <button type="button" onclick="openClientDetail('${c.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                Ficha e Historial &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // NEW / EDIT CLIENT MODAL
+    // =========================================================================
+    function openNewClientModal() {
+      document.getElementById('form-client').reset();
+      document.getElementById('client-id').value = '';
+      document.getElementById('modal-client-title').textContent = 'Registrar Nuevo Financiamiento';
+      document.getElementById('e-date').value = getTodayISO();
+      document.getElementById('e-initial').value = '0';
+      document.getElementById('e-weekly').value = '7';
+      updateInitialHint();
+      openModal('modal-client');
+    }
+
+    function openEditClientModal(clientId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      document.getElementById('client-id').value = c.id;
+      document.getElementById('modal-client-title').textContent = 'Editar Datos del Cliente';
+      document.getElementById('c-name').value = c.name;
+      document.getElementById('c-doc-type').value = c.docType;
+      document.getElementById('c-doc-num').value = c.docNum;
+      document.getElementById('c-phone').value = c.phone;
+      document.getElementById('c-phone-alt').value = c.phoneAlt || '';
+      document.getElementById('c-address').value = c.address;
+      document.getElementById('c-notes').value = c.notes || '';
+      document.getElementById('e-category').value = c.category;
+      document.getElementById('e-model').value = c.model;
+      document.getElementById('e-serial').value = c.serial || '';
+      document.getElementById('e-date').value = c.deliveryDate;
+      document.getElementById('e-price').value = c.price;
+      document.getElementById('e-initial').value = c.initialPayment || 0;
+      document.getElementById('e-weekly').value = c.weeklyFee;
+      updateInitialHint();
+      closeModal('modal-detail');
+      openModal('modal-client');
+    }
+
+    function updateInitialHint() {
+      const price = parseFloat(document.getElementById('e-price').value) || 0;
+      const initial = parseFloat(document.getElementById('e-initial').value) || 0;
+      const alertBox = document.getElementById('initial-alert-box');
+      if (price > 200) {
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+      const financed = Math.max(0, price - initial);
+      document.getElementById('calc-financed-preview').textContent = '$' + financed.toFixed(2);
+    }
+
+    function saveClient(e) {
+      e.preventDefault();
+      const id = document.getElementById('client-id').value;
+      const price = parseFloat(document.getElementById('e-price').value) || 0;
+      const initial = parseFloat(document.getElementById('e-initial').value) || 0;
+      const weeklyFee = parseFloat(document.getElementById('e-weekly').value) || 7;
+      const financedCapital = Math.max(0, Number((price - initial).toFixed(2)));
+
+      const payload = {
+        name: document.getElementById('c-name').value.trim(),
+        docType: document.getElementById('c-doc-type').value,
+        docNum: document.getElementById('c-doc-num').value.trim(),
+        phone: document.getElementById('c-phone').value.trim(),
+        phoneAlt: document.getElementById('c-phone-alt').value.trim(),
+        address: document.getElementById('c-address').value.trim(),
+        notes: document.getElementById('c-notes').value.trim(),
+        category: document.getElementById('e-category').value,
+        model: document.getElementById('e-model').value.trim(),
+        serial: document.getElementById('e-serial').value.trim(),
+        deliveryDate: document.getElementById('e-date').value,
+        price,
+        initialPayment: initial,
+        weeklyFee
+      };
+
+      if (id) {
+        const existing = appState.clients.find(c => c.id === id);
+        if (existing) {
+          const diffFinanced = financedCapital - existing.financedCapital;
+          Object.assign(existing, payload);
+          existing.financedCapital = financedCapital;
+          existing.capitalRemaining = Math.max(0, Number((existing.capitalRemaining + diffFinanced).toFixed(2)));
+          existing.timeline.unshift({
+            id: 'edit_' + Date.now(),
+            type: 'status',
+            date: getTodayISO(),
+            note: 'Datos de ficha o equipo actualizados'
+          });
+        }
+      } else {
+        const newClient = {
+          id: 'cli_' + Date.now(),
+          ...payload,
+          financedCapital,
+          capitalRemaining: financedCapital,
+          weeklyDue: 0,
+          generatedWeeks: 0,
+          manualExtraWeeks: 0,
+          status: financedCapital <= 0 ? 'paid' : 'active',
+          payments: [],
+          timeline: [
+            {
+              id: 'init_' + Date.now(),
+              type: 'created',
+              date: payload.deliveryDate,
+              amount: financedCapital,
+              note: 'Entrega de ' + payload.model + '. Precio $' + price.toFixed(2) + (initial > 0 ? ' (Inicial $' + initial.toFixed(2) + ')' : ' (Sin inicial)')
+            }
+          ]
+        };
+        syncClientCharges(newClient);
+        appState.clients.unshift(newClient);
+      }
+
+      persistState();
+      closeModal('modal-client');
+      renderClients();
+    }
+
+    // =========================================================================
+    // CLIENT DETAIL, TIMELINE & STATUS MANAGEMENT
+    // =========================================================================
+    function openClientDetail(clientId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const m = getClientMetrics(c);
+
+      document.getElementById('detail-header').innerHTML = `
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="font-extrabold text-lg">${escapeHtml(c.name)}</h2>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${m.badgeClass}">${m.badgeLabel}</span>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">${c.docType}${escapeHtml(c.docNum)} • Tel: ${escapeHtml(c.phone)}</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-detail')" class="p-2 text-slate-400 hover:text-white rounded-xl font-bold">X</button>
+      `;
+
+      document.getElementById('detail-body').innerHTML = `
+        <!-- FINANCIAL BOX -->
+        <div class="grid grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+          <div>
+            <span class="text-[11px] text-slate-500 block">Capital Pendiente</span>
+            <strong class="text-base sm:text-lg font-extrabold text-slate-900">$${Number(c.capitalRemaining).toFixed(2)}</strong>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-500 block">Cargos Semanales</span>
+            <strong class="text-base sm:text-lg font-extrabold ${c.weeklyDue > 0 ? 'text-rose-600' : 'text-emerald-600'}">$${Number(c.weeklyDue).toFixed(2)}</strong>
+          </div>
+          <div class="text-right">
+            <span class="text-[11px] text-slate-500 block">Deuda Total</span>
+            <strong class="text-base sm:text-lg font-extrabold text-slate-900">$${m.totalDebt.toFixed(2)}</strong>
+          </div>
+        </div>
+
+        <!-- ACTION TOOLBAR -->
+        <div class="flex flex-wrap gap-2">
+          ${!m.isPaidOff ? `
+            <button type="button" onclick="openPaymentModal('${c.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-bold transition">
+              + Registrar Abono
+            </button>
+          ` : ''}
+
+          <button type="button" onclick="sendWhatsAppReminder('${c.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">
+            Recordatorio WhatsApp
+          </button>
+
+          ${!m.isPaidOff ? `
+            <button type="button" onclick="addManualWeek('${c.id}')" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">
+              +1 Semana ($${c.weeklyFee})
+            </button>
+          ` : ''}
+
+          <button type="button" onclick="openEditClientModal('${c.id}')" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+            Editar Ficha
+          </button>
+        </div>
+
+        <!-- OPERATIONAL STATUS SELECTOR -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+          <label class="block text-xs font-bold text-slate-700">Estado Operativo del Equipo (Control MDM / Retiro)</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" onclick="changeClientStatus('${c.id}', 'active')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${c.status === 'active' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-200'}">En Uso / Activo</button>
+            <button type="button" onclick="changeClientStatus('${c.id}', 'blocked')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${c.status === 'blocked' ? 'bg-slate-900 text-rose-400 border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">Bloqueado MDM</button>
+            <button type="button" onclick="changeClientStatus('${c.id}', 'repo')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${c.status === 'repo' ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-slate-600 border-slate-200'}">Gestión Retiro</button>
+            <button type="button" onclick="changeClientStatus('${c.id}', 'paid')" class="px-2.5 py-2 rounded-xl text-xs font-bold border transition ${c.status === 'paid' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-600 border-slate-200'}">Pagado / Libre</button>
+          </div>
+        </div>
+
+        <!-- CLIENT & EQUIPMENT DETAILS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-2xl border border-slate-200">
+          <div class="space-y-1.5">
+            <p class="font-bold text-slate-400 uppercase text-[10px]">Información de Contacto</p>
+            <p><strong class="text-slate-700">Dirección:</strong> ${escapeHtml(c.address)}</p>
+            ${c.phoneAlt ? `<p><strong class="text-slate-700">Tel. Referencia:</strong> ${escapeHtml(c.phoneAlt)}</p>` : ''}
+            ${c.notes ? `<p><strong class="text-slate-700">Notas:</strong> ${escapeHtml(c.notes)}</p>` : ''}
+          </div>
+          <div class="space-y-1.5">
+            <p class="font-bold text-slate-400 uppercase text-[10px]">Detalle del Equipo</p>
+            <p><strong class="text-slate-700">Artículo:</strong> ${escapeHtml(c.category)} - ${escapeHtml(c.model)}</p>
+            <p><strong class="text-slate-700">IMEI / Serial:</strong> ${escapeHtml(c.serial || 'N/A')}</p>
+            <p><strong class="text-slate-700">Entrega:</strong> ${c.deliveryDate} • Precio: $${Number(c.price).toFixed(2)} (Inicial: $${Number(c.initialPayment || 0).toFixed(2)})</p>
+          </div>
+        </div>
+
+        <!-- CHRONOLOGICAL TIMELINE -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Historial de Pagos, Cargos y Retrasos</h3>
+          <div class="space-y-2">
+            ${c.timeline.map(item => renderTimelineItem(c, item)).join('')}
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end">
+          <button type="button" onclick="deleteClient('${c.id}')" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+            Eliminar este cliente
+          </button>
+        </div>
+      `;
+
+      openModal('modal-detail');
+    }
+
+    function renderTimelineItem(client, item) {
+      if (item.type === 'payment') {
+        const payObj = client.payments.find(p => p.id === item.paymentId);
+        return `
+          <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 flex items-start justify-between gap-2 text-xs">
+            <div class="space-y-1">
+              <div class="flex items-center gap-1.5 font-bold text-emerald-900">
+                <span>Abono recibido: $${Number(item.amount).toFixed(2)}</span>
+                <span class="text-[10px] font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${escapeHtml(item.method || '')}</span>
+              </div>
+              <p class="text-slate-600">${escapeHtml(item.note || '')}</p>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                <span>${item.date}</span>
+                ${item.ref ? `<span>Ref: <strong>${escapeHtml(item.ref)}</strong></span>` : ''}
+                ${payObj && payObj.receiptImg ? `
+                  <button type="button" onclick="viewImage('${payObj.receiptImg}')" class="text-sky-600 font-bold underline">
+                    Ver Captura
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            ${payObj ? `
+              <button type="button" onclick="openDigitalReceipt('${client.id}', '${payObj.id}')" class="px-2.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-emerald-800 font-bold text-[11px] hover:bg-emerald-100 transition shrink-0">
+                Recibo
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      if (item.type === 'weekly_charge') {
+        return `
+          <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-200/70 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <p class="font-semibold text-amber-950">${escapeHtml(item.note)}</p>
+              <span class="text-[11px] text-amber-700">${item.date}</span>
+            </div>
+            <span class="font-bold text-amber-800">+$${Number(item.amount).toFixed(2)}</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs">
+          <p class="font-medium text-slate-700">${escapeHtml(item.note)}</p>
+          <span class="text-[11px] text-slate-400">${item.date}</span>
+        </div>
+      `;
+    }
+
+    function changeClientStatus(clientId, newStatus) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const labels = {
+        active: 'Equipo Activo / Al día',
+        blocked: 'Equipo Bloqueado (MDM)',
+        repo: 'En Gestión de Retiro',
+        paid: 'Cuenta Pagada y Liberada'
+      };
+      c.status = newStatus;
+      c.timeline.unshift({
+        id: 'st_' + Date.now(),
+        type: 'status',
+        date: getTodayISO(),
+        note: 'Cambio de estado a: ' + (labels[newStatus] || newStatus)
+      });
+      persistState();
+      renderClients();
+      openClientDetail(clientId);
+    }
+
+    function deleteClient(clientId) {
+      if (!confirm('¿Seguro que deseas eliminar este cliente y todo su historial?')) return;
+      appState.clients = appState.clients.filter(c => c.id !== clientId);
+      persistState();
+      closeModal('modal-detail');
+      renderClients();
+    }
+
+    // =========================================================================
+    // PAYMENT REGISTRATION & ALLOCATION LOGIC
+    // =========================================================================
+    function openPaymentModal(clientId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const m = getClientMetrics(c);
+
+      document.getElementById('form-payment').reset();
+      document.getElementById('pay-client-id').value = c.id;
+      document.getElementById('pay-client-subtitle').textContent = c.name + ' • ' + c.model;
+      document.getElementById('pay-due-weekly').textContent = '$' + Number(c.weeklyDue).toFixed(2);
+      document.getElementById('pay-due-total').textContent = '$' + m.totalDebt.toFixed(2);
+      document.getElementById('pay-date').value = getTodayISO();
+      clearReceiptImage();
+      toggleBsFields();
+      previewAllocation();
+      openModal('modal-payment');
+    }
+
+    function toggleBsFields() {
+      const method = document.getElementById('pay-method').value;
+      const bsBox = document.getElementById('bs-conversion-box');
+      if (method.includes('Bs.')) {
+        bsBox.classList.remove('hidden');
+      } else {
+        bsBox.classList.add('hidden');
+      }
+    }
+
+    function calcBsToUsd() {
+      const bs = parseFloat(document.getElementById('pay-bs-amount').value) || 0;
+      const rate = parseFloat(document.getElementById('pay-bs-rate').value) || 0;
+      if (bs > 0 && rate > 0) {
+        const usd = (bs / rate).toFixed(2);
+        document.getElementById('pay-usd').value = usd;
+        previewAllocation();
+      }
+    }
+
+    function previewAllocation() {
+      const clientId = document.getElementById('pay-client-id').value;
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const amount = parseFloat(document.getElementById('pay-usd').value) || 0;
+      const box = document.getElementById('pay-allocation-preview');
+
+      if (amount <= 0) {
+        box.textContent = 'Ingresa un monto para ver cuánto cubre de la semana y cuánto baja el capital.';
+        return;
+      }
+
+      const toWeekly = Math.min(amount, c.weeklyDue);
+      const toCapital = Math.max(0, amount - toWeekly);
+      box.innerHTML = '<strong>Distribución del abono:</strong> $' + toWeekly.toFixed(2) + ' a cargo semanal + <strong>$' + toCapital.toFixed(2) + ' directo a capital</strong>.';
+    }
+
+    function handleReceiptImage(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 650;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          tempReceiptImageBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('pay-img-preview').src = tempReceiptImageBase64;
+          document.getElementById('pay-img-preview-wrap').classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearReceiptImage() {
+      tempReceiptImageBase64 = null;
+      document.getElementById('pay-receipt-img').value = '';
+      document.getElementById('pay-img-preview-wrap').classList.add('hidden');
+    }
+
+    function submitPayment(e) {
+      e.preventDefault();
+      const clientId = document.getElementById('pay-client-id').value;
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+
+      const amountUsd = Number((parseFloat(document.getElementById('pay-usd').value) || 0).toFixed(2));
+      if (amountUsd <= 0) return;
+
+      const method = document.getElementById('pay-method').value;
+      const date = document.getElementById('pay-date').value;
+      const ref = document.getElementById('pay-ref').value.trim();
+      const note = document.getElementById('pay-note').value.trim();
+      const bsAmount = parseFloat(document.getElementById('pay-bs-amount').value) || null;
+      const bsRate = parseFloat(document.getElementById('pay-bs-rate').value) || null;
+
+      const paidWeekly = Number(Math.min(amountUsd, c.weeklyDue).toFixed(2));
+      const paidCapital = Number(Math.max(0, amountUsd - paidWeekly).toFixed(2));
+
+      c.weeklyDue = Math.max(0, Number((c.weeklyDue - paidWeekly).toFixed(2)));
+      c.capitalRemaining = Math.max(0, Number((c.capitalRemaining - paidCapital).toFixed(2)));
+
+      if (c.weeklyDue === 0 && c.capitalRemaining === 0) {
+        c.status = 'paid';
+      } else if (c.status === 'blocked' && c.weeklyDue === 0) {
+        c.status = 'active';
+      }
+
+      const newTotalDebt = Number((c.capitalRemaining + c.weeklyDue).toFixed(2));
+      const paymentId = 'pay_' + Date.now();
+
+      const paymentRecord = {
+        id: paymentId,
+        date,
+        amountUsd,
+        paidWeekly,
+        paidCapital,
+        method,
+        bsAmount,
+        bsRate,
+        ref,
+        note,
+        receiptImg: tempReceiptImageBase64,
+        balanceAfter: newTotalDebt
+      };
+
+      c.payments.unshift(paymentRecord);
+      c.timeline.unshift({
+        id: 'tl_' + Date.now(),
+        type: 'payment',
+        paymentId,
+        date,
+        amount: amountUsd,
+        method,
+        ref,
+        note: 'Cubrió $' + paidWeekly.toFixed(2) + ' semanal y $' + paidCapital.toFixed(2) + ' a capital. Saldo: $' + newTotalDebt.toFixed(2) + (note ? ' — ' + note : '')
+      });
+
+      persistState();
+      closeModal('modal-payment');
+      renderClients();
+      openDigitalReceipt(c.id, paymentId);
+    }
+
+    // =========================================================================
+    // DIGITAL RECEIPT & WHATSAPP REMINDERS
+    // =========================================================================
+    function openDigitalReceipt(clientId, paymentId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const p = c.payments.find(x => x.id === paymentId);
+      if (!p) return;
+
+      const receiptText = [
+        'COMPROBANTE DE PAGO - CREDICONTROL',
+        'Fecha: ' + p.date,
+        'Cliente: ' + c.name + ' (' + c.docType + c.docNum + ')',
+        'Equipo: ' + c.model,
+        '------------------------------',
+        'Monto Recibido: $' + p.amountUsd.toFixed(2),
+        'Método: ' + p.method + (p.bsAmount ? ' (Bs. ' + p.bsAmount.toFixed(2) + ' @ ' + p.bsRate + ')' : ''),
+        p.ref ? 'Referencia: ' + p.ref : null,
+        '• Cargo semanal cubierto: $' + p.paidWeekly.toFixed(2),
+        '• Abono a capital: $' + p.paidCapital.toFixed(2),
+        '------------------------------',
+        'SALDO RESTANTE: $' + p.balanceAfter.toFixed(2),
+        '¡Gracias por su pago!'
+      ].filter(Boolean).join('\n');
+
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="text-center border-b border-dashed border-slate-300 pb-4">
+          <h3 class="font-extrabold text-base text-slate-900">Comprobante de Abono</h3>
+          <p class="text-xs text-slate-400">${p.date} • ${escapeHtml(p.method)}</p>
+        </div>
+
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Cliente:</span><strong class="text-slate-900">${escapeHtml(c.name)}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Cédula:</span><span class="font-medium">${c.docType}${escapeHtml(c.docNum)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Equipo:</span><span class="font-medium">${escapeHtml(c.model)}</span></div>
+          ${p.ref ? `<div class="flex justify-between"><span class="text-slate-500">Referencia:</span><strong class="text-slate-800">${escapeHtml(p.ref)}</strong></div>` : ''}
+          ${p.bsAmount ? `<div class="flex justify-between"><span class="text-slate-500">Monto en Bs.:</span><span>Bs. ${p.bsAmount.toFixed(2)} (Tasa ${p.bsRate})</span></div>` : ''}
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-600">
+            <span>Cargo semanal cubierto:</span>
+            <span>$${p.paidWeekly.toFixed(2)}</span>
+          </div>
+          <div class="flex justify-between text-slate-600">
+            <span>Abonado a capital:</span>
+            <span>$${p.paidCapital.toFixed(2)}</span>
+          </div>
+          <div class="flex justify-between font-extrabold text-sm text-emerald-700 pt-1.5 border-t border-slate-200">
+            <span>Total Abonado:</span>
+            <span>$${p.amountUsd.toFixed(2)}</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-900 text-white px-4 py-3 rounded-2xl">
+          <span class="text-xs text-slate-300">Saldo Restante:</span>
+          <span class="text-lg font-extrabold text-emerald-400">$${p.balanceAfter.toFixed(2)}</span>
+        </div>
+      `;
+
+      document.getElementById('btn-copy-receipt').onclick = () => {
+        navigator.clipboard.writeText(receiptText);
+        alert('Comprobante copiado al portapapeles.');
+      };
+
+      const cleanPhone = formatWhatsAppPhone(c.phone);
+      document.getElementById('btn-wa-receipt').href = 'https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(receiptText);
+
+      openModal('modal-receipt');
+    }
+
+    function formatWhatsAppPhone(raw) {
+      let digits = (raw || '').replace(/\D/g, '');
+      if (digits.startsWith('0')) digits = '58' + digits.slice(1);
+      return digits;
+    }
+
+    function sendWhatsAppReminder(clientId) {
+      const c = appState.clients.find(x => x.id === clientId);
+      if (!c) return;
+      const m = getClientMetrics(c);
+      const cleanPhone = formatWhatsAppPhone(c.phone);
+
+      const msg = m.isPaidOff
+        ? 'Hola ' + c.name + ', te confirmamos que tu equipo *' + c.model + '* ya se encuentra totalmente pagado y liberado. ¡Gracias por tu confianza!'
+        : 'Hola *' + c.name + '*, te saludamos para recordarte el estado de tu financiamiento por el equipo *' + c.model + '*:\n\n' +
+          '• Cargo semanal pendiente: *$' + Number(c.weeklyDue).toFixed(2) + '*\n' +
+          '• Capital restante: *$' + Number(c.capitalRemaining).toFixed(2) + '*\n' +
+          '• Deuda total actual: *$' + m.totalDebt.toFixed(2) + '*\n\n' +
+          'Recuerda que puedes cancelar tu cargo semanal ($' + c.weeklyFee + ') o abonar un monto mayor para reducir tu capital y evitar el bloqueo del equipo. ¡Quedamos atentos a tu comprobante!';
+
+      c.timeline.unshift({
+        id: 'wa_' + Date.now(),
+        type: 'status',
+        date: getTodayISO(),
+        note: 'Recordatorio de cobro enviado por WhatsApp'
+      });
+      persistState();
+      window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // =========================================================================
+    // ALERTS MODAL & DAILY SUMMARY
+    // =========================================================================
+    function openAlertsModal() {
+      const listEl = document.getElementById('alerts-list');
+      const overdueItems = appState.clients
+        .map(c => ({ client: c, metrics: getClientMetrics(c) }))
+        .filter(item => item.metrics.isOverdue);
+
+      if (overdueItems.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-8 text-slate-500 text-xs space-y-2">
+            <p class="font-bold text-slate-700 text-sm">¡Todo al día!</p>
+            <p>No tienes clientes con cargos semanales vencidos en este momento.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = overdueItems.map(({ client: c, metrics: m }) => `
+          <div class="p-3.5 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-center justify-between gap-3">
+            <div>
+              <h4 class="font-bold text-sm text-slate-900">${escapeHtml(c.name)}</h4>
+              <p class="text-xs text-slate-600">${escapeHtml(c.model)} • ${m.badgeLabel}</p>
+              <p class="text-xs font-extrabold text-rose-700 mt-0.5">Deuda total: $${m.totalDebt.toFixed(2)}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="sendWhatsAppReminder('${c.id}')" class="px-2.5 py-2 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold hover:bg-emerald-400">
+                WA
+              </button>
+              <button type="button" onclick="closeModal('modal-alerts'); openClientDetail('${c.id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+                Ver
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      openModal('modal-alerts');
+    }
+
+    function sendDailySummaryWhatsApp() {
+      const overdueItems = appState.clients
+        .map(c => ({ client: c, metrics: getClientMetrics(c) }))
+        .filter(item => item.metrics.isOverdue);
+
+      if (overdueItems.length === 0) {
+        alert('No hay clientes atrasados para incluir en el resumen.');
+        return;
+      }
+
+      const lines = overdueItems.map(({ client: c, metrics: m }, idx) =>
+        (idx + 1) + '. *' + c.name + '* (' + c.model + ') - Sem: $' + c.weeklyDue.toFixed(2) + ' | Total: $' + m.totalDebt.toFixed(2) + ' | Tel: ' + c.phone
+      ).join('\n');
+
+      const summaryText = '📋 *RESUMEN DE COBRANZA (' + getTodayISO() + ')*\nClientes pendientes por abonar:\n\n' + lines;
+      window.open('https://wa.me/?text=' + encodeURIComponent(summaryText), '_blank');
+    }
+
+    // =========================================================================
+    // BACKUP EXPORT / IMPORT / MANUAL DEMO
+    // =========================================================================
+    function openBackupModal() {
+      openModal('modal-backup');
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CrediControl_Respaldo_' + getTodayISO() + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.clients)) {
+            appState = parsed;
+            persistState();
+            renderClients();
+            closeModal('modal-backup');
+            alert('Respaldo restaurado correctamente (' + appState.clients.length + ' clientes cargados).');
+          } else {
+            alert('El archivo seleccionado no tiene un formato válido de CrediControl.');
+          }
+        } catch (err) {
+          alert('Error al leer el archivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function loadManualDemoData() {
+      if (appState.clients.length > 0 && !confirm('Esto agregará 2 clientes de ejemplo a tu lista actual. ¿Continuar?')) return;
+      const today = getTodayISO();
+      appState.clients.unshift(
+        {
+          id: 'demo_1_' + Date.now(),
+          name: 'Luisana Pérez (Ejemplo)',
+          docType: 'V-',
+          docNum: '24567890',
+          phone: '04125551234',
+          phoneAlt: '',
+          address: 'Av. Libertador, Sector Centro',
+          notes: 'Cliente de demostración',
+          category: 'Celular',
+          model: 'Samsung Galaxy A15',
+          serial: '358912045612345',
+          deliveryDate: today,
+          price: 165,
+          initialPayment: 0,
+          weeklyFee: 7,
+          financedCapital: 165,
+          capitalRemaining: 165,
+          weeklyDue: 7,
+          generatedWeeks: 1,
+          manualExtraWeeks: 1,
+          status: 'active',
+          payments: [],
+          timeline: [
+            { id: 'd1_w1', type: 'weekly_charge', date: today, amount: 7, note: 'Cargo semanal #1 generado' },
+            { id: 'd1_c', type: 'created', date: today, amount: 165, note: 'Entrega de Samsung Galaxy A15 (Sin inicial)' }
+          ]
+        },
+        {
+          id: 'demo_2_' + Date.now(),
+          name: 'Jorge Ramírez (Ejemplo)',
+          docType: 'V-',
+          docNum: '16987432',
+          phone: '04149998877',
+          phoneAlt: '04161112233',
+          address: 'Urb. Los Pinos, Calle 4',
+          notes: 'Electrodoméstico mayor a $200 con inicial',
+          category: 'Línea Blanca',
+          model: 'Nevera Ejecutiva 9 Pies',
+          serial: 'SN-NV90482',
+          deliveryDate: today,
+          price: 280,
+          initialPayment: 60,
+          weeklyFee: 7,
+          financedCapital: 220,
+          capitalRemaining: 200,
+          weeklyDue: 0,
+          generatedWeeks: 1,
+          manualExtraWeeks: 1,
+          status: 'active',
+          payments: [
+            {
+              id: 'd2_p1',
+              date: today,
+              amountUsd: 27,
+              paidWeekly: 7,
+              paidCapital: 20,
+              method: 'Pago Móvil',
+              ref: '849201',
+              note: 'Pagó primera semana y abonó $20 a capital',
+              balanceAfter: 200
+            }
+          ],
+          timeline: [
+            { id: 'd2_t1', type: 'payment', paymentId: 'd2_p1', date: today, amount: 27, method: 'Pago Móvil', ref: '849201', note: 'Cubrió $7.00 semanal y $20.00 a capital. Saldo: $200.00' },
+            { id: 'd2_t2', type: 'created', date: today, amount: 220, note: 'Entrega de Nevera Ejecutiva 9 Pies. Precio $280.00 (Inicial $60.00)' }
+          ]
+        }
+      );
+      persistState();
+      renderClients();
+      closeModal('modal-backup');
+    }
+
+    function clearAllData() {
+      if (!confirm('¿Estás seguro de borrar TODOS los clientes y pagos guardados?')) return;
+      appState = { clients: [] };
+      persistState();
+      renderClients();
+      closeModal('modal-backup');
+    }
+
+    // =========================================================================
+    // UI HELPERS
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function viewImage(src) {
+      document.getElementById('viewer-img-tag').src = src;
+      openModal('modal-image');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', initStorage);
+  </script>
+</body>
+</html>
