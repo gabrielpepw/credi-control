@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrediControl LISCANO</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #1e3a8a;
+      --primary-hover: #172554;
+      --accent: #0f766e;
+      --warn-bg: #fef9c3;
+      --warn-border: #fde047;
+      --warn-text: #854d0e;
+      --danger: #b91c1c;
+      --success: #15803d;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.45; padding-bottom: 48px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 16px;
+    }
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--primary); letter-spacing: -0.01em; }
+    .cloud-badge {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+    .dot.ok { background: #16a34a; }
+    .dot.err { background: #dc2626; }
+
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main { max-width: 960px; margin: 18px auto; padding: 0 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .toolbar input { flex: 1; min-width: 200px; }
+    .toolbar select { width: auto; min-width: 165px; }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: var(--surface-soft); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: #fee2e2; color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .client-card {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .client-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    .client-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: -6px;
+    }
+    .client-name.interest-only-flag {
+      background: var(--warn-bg);
+      border-left: 3px solid #eab308;
+      color: #713f12;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .amount-big { font-size: 1.15rem; font-weight: 700; color: var(--text); margin-top: 8px; }
+
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      max-width: 620px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 { font-size: 1.1rem; }
+    .close-x { background: none; border: none; font-size: 1.3rem; cursor: pointer; color: var(--muted); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .subtle-alert {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+    }
+
+    /* Registro total box */
+    .total-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 14px 0;
+    }
+    .total-box h4 { font-size: 0.9rem; margin-bottom: 8px; color: var(--primary); }
+    .progress-bar {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0;
+    }
+    .bar-cap { background: #1e3a8a; height: 100%; }
+    .bar-int { background: #eab308; height: 100%; }
+    .legend { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+    .mini-note { font-size: 0.82rem; color: var(--text); margin-top: 8px; }
+
+    .history-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .edited-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    /* Financial control */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); }
+    .kpi-val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; color: var(--primary); }
+
+    .receipt-box {
+      background: var(--surface-soft);
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 0.9rem;
+    }
+    .receipt-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #e2e8f0; }
+    .receipt-row:last-child { border-bottom: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>CrediControl LISCANO</h1>
+      <div class="cloud-badge">
+        <span id="cloudDot" class="dot"></span>
+        <span id="cloudStatusText">No sincronizado con la nube</span>
+      </div>
+    </div>
+    <nav>
+      <button class="tab-btn active" data-tab="clientes">Clientes</button>
+      <button class="tab-btn" data-tab="finanzas">Control Financiero</button>
+      <button class="tab-btn" data-tab="ajustes">Ajustes y Respaldo</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- VISTA 1: CLIENTES -->
+  <section id="view-clientes" class="view active">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Buscar cliente por nombre o teléfono..." />
+      <select id="filterOpType">
+        <option value="ALL">Todas las operaciones</option>
+        <option value="PRESTAMO">Préstamo / Microcrédito</option>
+        <option value="ARTEFACTO">Artefacto</option>
+      </select>
+      <select id="filterStatus">
+        <option value="ACTIVOS">Solo activos</option>
+        <option value="SOLO_INTERES">Pagando solo interés</option>
+        <option value="PAGADOS">Saldados</option>
+        <option value="TODOS">Todos</option>
+      </select>
+      <button class="btn btn-primary" id="btnNewClient">+ Nuevo registro</button>
+    </div>
+
+    <div id="clientsGrid" class="grid"></div>
+  </section>
+
+  <!-- VISTA 2: CONTROL FINANCIERO (PROTEGIDA CON PIN) -->
+  <section id="view-finanzas" class="view">
+    <div id="financeLockBox" class="card" style="max-width:400px; margin:24px auto; text-align:center;">
+      <h3 style="margin-bottom:6px;">Control Financiero Privado</h3>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">Ingresa el PIN de seguridad para ver las métricas y ganancias reales.</p>
+      <div class="form-group">
+        <input type="password" id="pinUnlockInput" maxlength="8" placeholder="PIN de seguridad" style="text-align:center; letter-spacing:4px; font-size:1.1rem;" />
+      </div>
+      <button class="btn btn-primary" id="btnUnlockFinance" style="width:100%;">Desbloquear</button>
+      <p id="pinErrorMsg" style="color:var(--danger); font-size:0.82rem; margin-top:8px; display:none;">PIN incorrecto.</p>
+    </div>
+
+    <div id="financeContent" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <h2 style="font-size:1.1rem;">Resumen Privado del Negocio</h2>
+        <button class="btn btn-secondary btn-sm" id="btnLockFinance">Bloquear vista</button>
+      </div>
+      <div class="kpi-grid" id="financeKpis"></div>
+      <div class="card">
+        <h3 style="font-size:0.98rem; margin-bottom:10px;">Desglose por tipo de operación</h3>
+        <div id="financeBreakdown" style="font-size:0.9rem; color:var(--muted);"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA 3: AJUSTES Y RESPALDO -->
+  <section id="view-ajustes" class="view">
+    <div class="card" style="margin-bottom:14px;">
+      <h3 style="font-size:1rem; margin-bottom:6px;">Respaldo y Sincronización en la Nube</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Pega la URL de tu aplicación web de Google Apps Script (terminada en <code>/exec</code>). Mientras no la enlaces, tus datos siguen seguros localmente en este navegador.
+      </p>
+      <div class="form-group">
+        <label>URL de conexión en la nube</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+        <input type="checkbox" id="autoBackupCheck" style="width:auto;" />
+        <label for="autoBackupCheck" style="margin:0; color:var(--text);">Activar respaldo automático en la nube al guardar o editar</label>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="btnSaveCloudCfg">Guardar configuración</button>
+        <button class="btn btn-secondary" id="btnSyncNow">Respaldar en la nube ahora</button>
+      </div>
+      <p id="settingsCloudNote" style="font-size:0.82rem; color:var(--muted); margin-top:10px;"></p>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <h3 style="font-size:1rem; margin-bottom:6px;">Bloqueo de Seguridad (PIN)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Protege el acceso a la sección <strong>Control Financiero</strong>.
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nuevo PIN (4 a 8 dígitos)</label>
+          <input type="password" id="newPinInput" maxlength="8" placeholder="Ej. 1234" />
+        </div>
+        <div class="form-group" style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn btn-primary" id="btnSavePin">Guardar PIN</button>
+          <button class="btn btn-secondary" id="btnRemovePin">Quitar PIN</button>
+        </div>
+      </div>
+      <p id="pinStatusNote" style="font-size:0.82rem; color:var(--muted);"></p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1rem; margin-bottom:6px;">Copia de Seguridad Manual (JSON)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Exporta un archivo de respaldo o restaura datos previos en cualquier momento.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-secondary" id="btnExportJson">Exportar respaldo (.json)</button>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          Importar respaldo (.json)
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: NUEVO / EDITAR CLIENTE -->
+<div class="modal-backdrop" id="clientFormModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="clientFormTitle">Nuevo Registro</h2>
+      <button class="close-x" onclick="closeModal('clientFormModal')">&times;</button>
+    </div>
+    <form id="clientForm">
+      <input type="hidden" id="editClientId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nombre completo *</label>
+          <input type="text" id="cName" required />
+        </div>
+        <div class="form-group">
+          <label>Teléfono / Contacto</label>
+          <input type="text" id="cPhone" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Tipo de operación *</label>
+          <select id="cOpType">
+            <option value="PRESTAMO">Préstamo / Microcrédito</option>
+            <option value="ARTEFACTO">Artefacto</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Descripción / Artículo (opcional)</label>
+          <input type="text" id="cItemDesc" placeholder="Ej. Televisor 43'' o préstamo personal" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Capital inicial ($) *</label>
+          <input type="number" id="cCapital" step="0.01" min="0.01" required />
+        </div>
+        <div class="form-group">
+          <label>Tasa de interés (%) *</label>
+          <input type="number" id="cRate" step="0.01" min="0" value="10" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Frecuencia de intereses *</label>
+          <select id="cFreq">
+            <option value="SEMANAL">Semanal</option>
+            <option value="QUINCENAL">Quincenal</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Fecha de inicio *</label>
+          <input type="date" id="cDate" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="cNotes" rows="2"></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('clientFormModal')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar registro</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: FICHA DEL CLIENTE -->
+<div class="modal-backdrop" id="clientDetailModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="detailName">Cliente</h2>
+        <span id="detailSub" style="font-size:0.82rem; color:var(--muted);"></span>
+      </div>
+      <button class="close-x" onclick="closeModal('clientDetailModal')">&times;</button>
+    </div>
+
+    <div id="detailInterestAlert" class="subtle-alert" style="display:none;"></div>
+
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;">
+      <div class="card" style="padding:10px; box-shadow:none;">
+        <div style="font-size:0.75rem; color:var(--muted);">Capital inicial</div>
+        <div id="detailInitCap" style="font-weight:700;">$0.00</div>
+      </div>
+      <div class="card" style="padding:10px; box-shadow:none;">
+        <div style="font-size:0.75rem; color:var(--muted);">Capital pendiente</div>
+        <div id="detailRemCap" style="font-weight:700; color:var(--primary);">$0.00</div>
+      </div>
+      <div class="card" style="padding:10px; box-shadow:none;">
+        <div style="font-size:0.75rem; color:var(--muted);">Interés por ciclo</div>
+        <div id="detailCycleInt" style="font-weight:700;">$0.00</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="btn btn-accent" id="btnOpenPayModal">+ Registrar abono</button>
+      <button class="btn btn-secondary btn-sm" id="btnEditCurrentClient">Editar cuenta</button>
+      <button class="btn btn-danger btn-sm" id="btnDeleteCurrentClient">Eliminar</button>
+    </div>
+
+    <!-- APARTADO REGISTRO TOTAL -->
+    <div class="total-box">
+      <h4>Registro total</h4>
+      <div class="progress-bar">
+        <div id="barCap" class="bar-cap" style="width:0%"></div>
+        <div id="barInt" class="bar-int" style="width:0%"></div>
+      </div>
+      <div class="legend">
+        <span id="legCap">Capital pagado: $0.00 (0%)</span>
+        <span id="legInt">Intereses pagados: $0.00 (0%)</span>
+      </div>
+      <p id="totalMiniMsg" class="mini-note"></p>
+    </div>
+
+    <h4 style="font-size:0.92rem; margin:12px 0 6px;">Historial de abonos</h4>
+    <div id="paymentHistoryList"></div>
+  </div>
+</div>
+
+<!-- MODAL: REGISTRAR / EDITAR ABONO -->
+<div class="modal-backdrop" id="paymentModal">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-header">
+      <h2 id="paymentModalTitle">Registrar Abono</h2>
+      <button class="close-x" onclick="closeModal('paymentModal')">&times;</button>
+    </div>
+
+    <form id="paymentForm">
+      <input type="hidden" id="payClientId" />
+      <input type="hidden" id="editPaymentId" />
+
+      <div class="form-group">
+        <label>Aplicación del abono *</label>
+        <select id="payMode">
+          <option value="MIXTO">Mixto (cubre interés y reduce capital)</option>
+          <option value="SOLO_INTERES">Solo interés</option>
+          <option value="SOLO_CAPITAL">Solo capital</option>
+        </select>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Monto total recibido ($) *</label>
+          <input type="number" id="payAmount" step="0.01" min="0.01" required />
+        </div>
+        <div class="form-group">
+          <label>Fecha del abono *</label>
+          <input type="date" id="payDate" required />
+        </div>
+      </div>
+
+      <div id="mixedSplitBox" class="form-group">
+        <label>Monto destinado a interés ($)</label>
+        <input type="number" id="payInterestPart" step="0.01" min="0" />
+        <small style="color:var(--muted); font-size:0.78rem;">El resto del monto recibido se aplicará directo al capital.</small>
+      </div>
+
+      <div class="form-group">
+        <label>Nota del pago (opcional)</label>
+        <input type="text" id="payNote" placeholder="Ej. Pago móvil / efectivo" />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar abono</button>
+      </div>
+    </form>
+
+    <!-- RECIBO DETALLADO Y CIERRE RÁPIDO -->
+    <div id="receiptContainer" style="display:none;">
+      <div class="receipt-box">
+        <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">Comprobante de Abono</div>
+        <div class="receipt-row"><span>Cliente:</span><span id="recClient"></span></div>
+        <div class="receipt-row"><span>Fecha:</span><span id="recDate"></span></div>
+        <div class="receipt-row"><span>Modalidad:</span><span id="recMode"></span></div>
+        <div class="receipt-row"><span>Interés descontado:</span><span id="recInt"></span></div>
+        <div class="receipt-row"><span>Reducción de capital real:</span><span id="recCap"></span></div>
+        <div class="receipt-row"><span>Capital pendiente restante:</span><span id="recRem"></span></div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn btn-secondary" id="btnCopyReceipt" style="flex:1;">Copiar recibo</button>
+        <button class="btn btn-primary" id="btnQuickCloseReceipt" style="flex:1;">Listo y volver a clientes</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "credicontrol_liscano_v1";
+
+  let state = {
+    clients: [],
+    settings: {
+      cloudUrl: "",
+      autoBackup: false,
+      lastCloudSync: "",
+      pin: ""
+    }
+  };
+
+  let activeClientId = null;
+  let financeUnlocked = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state.clients = Array.isArray(parsed.clients) ? parsed.clients : [];
+        state.settings = { ...state.settings, ...(parsed.settings || {}) };
+      }
+    } catch (e) {
+      console.error("Error leyendo almacenamiento local:", e);
+    }
+  }
+
+  function saveState(triggerCloud = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateCloudStatusUI();
+    if (triggerCloud && state.settings.autoBackup && state.settings.cloudUrl) {
+      syncToCloud(true);
+    }
+  }
+
+  function fmtMoney(n) {
+    return "$" + (Number(n) || 0).toFixed(2);
+  }
+
+  function todayISO() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function getClientStats(client) {
+    let capPaid = 0;
+    let intPaid = 0;
+    let consecutiveIntOnly = 0;
+
+    const sorted = [...(client.payments || [])].sort((a, b) => a.date.localeCompare(b.date));
+    sorted.forEach(p => {
+      capPaid += Number(p.capitalApplied || 0);
+      intPaid += Number(p.interestApplied || 0);
+      if (p.mode === "SOLO_INTERES" || (Number(p.capitalApplied || 0) === 0 && Number(p.interestApplied || 0) > 0)) {
+        consecutiveIntOnly += 1;
+      } else if (Number(p.capitalApplied || 0) > 0) {
+        consecutiveIntOnly = 0;
+      }
+    });
+
+    const initial = Number(client.capital || 0);
+    const remaining = Math.max(0, initial - capPaid);
+    const cycleInterest = remaining * (Number(client.rate || 0) / 100);
+    const isInterestOnlyStreak = remaining > 0 && consecutiveIntOnly > 0;
+
+    const unit = client.frequency === "QUINCENAL"
+      ? (consecutiveIntOnly === 1 ? "quincena" : "quincenas")
+      : (consecutiveIntOnly === 1 ? "semana" : "semanas");
+
+    return {
+      initial,
+      capPaid,
+      intPaid,
+      remaining,
+      cycleInterest,
+      consecutiveIntOnly,
+      isInterestOnlyStreak,
+      streakLabel: `${consecutiveIntOnly} ${unit}`
+    };
+  }
+
+  function updateCloudStatusUI() {
+    const dot = document.getElementById("cloudDot");
+    const txt = document.getElementById("cloudStatusText");
+    const note = document.getElementById("settingsCloudNote");
+
+    if (!state.settings.cloudUrl) {
+      dot.className = "dot";
+      txt.textContent = "No sincronizado con la nube";
+      if (note) note.textContent = "Estado: No sincronizado con la nube (usando guardado local).";
+      return;
+    }
+
+    if (state.settings.lastCloudSync) {
+      dot.className = "dot ok";
+      const label = `Último respaldo en la nube: ${state.settings.lastCloudSync}`;
+      txt.textContent = label;
+      if (note) note.textContent = label;
+    } else {
+      dot.className = "dot";
+      txt.textContent = "No sincronizado con la nube";
+      if (note) note.textContent = "URL configurada, pendiente de realizar el primer respaldo.";
+    }
+  }
+
+  async function syncToCloud(silent = false) {
+    const url = (state.settings.cloudUrl || "").trim();
+    if (!url) {
+      if (!silent) alert("Primero guarda una URL válida de Google Apps Script en Ajustes.");
+      return;
+    }
+    const txt = document.getElementById("cloudStatusText");
+    txt.textContent = "Sincronizando con la nube...";
+
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          app: "CrediControl LISCANO",
+          timestamp: new Date().toISOString(),
+          clients: state.clients
+        })
+      });
+      const nowStr = new Date().toLocaleString("es-VE", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+      state.settings.lastCloudSync = nowStr;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateCloudStatusUI();
+      if (!silent) alert("Respaldo enviado a la nube correctamente.");
+    } catch (err) {
+      document.getElementById("cloudDot").className = "dot err";
+      txt.textContent = "Error al respaldar en la nube";
+      if (!silent) alert("No se pudo conectar con la nube. Verifica tu conexión o la URL.");
+    }
+  }
+
+  function renderClients() {
+    const grid = document.getElementById("clientsGrid");
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const opFilter = document.getElementById("filterOpType").value;
+    const stFilter = document.getElementById("filterStatus").value;
+
+    const filtered = state.clients.filter(c => {
+      const st = getClientStats(c);
+      const matchText = !q || c.name.toLowerCase().includes(q) || (c.phone || "").toLowerCase().includes(q);
+      const matchOp = opFilter === "ALL" || c.opType === opFilter;
+
+      let matchSt = true;
+      if (stFilter === "ACTIVOS") matchSt = st.remaining > 0;
+      else if (stFilter === "SOLO_INTERES") matchSt = st.isInterestOnlyStreak;
+      else if (stFilter === "PAGADOS") matchSt = st.remaining === 0;
+
+      return matchText && matchOp && matchSt;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No hay registros que coincidan con el filtro actual.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(c => {
+      const st = getClientStats(c);
+      const opLabel = c.opType === "ARTEFACTO" ? "Artefacto" : "Préstamo / Microcrédito";
+      const freqLabel = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
+      const nameClass = st.isInterestOnlyStreak ? "client-name interest-only-flag" : "client-name";
+
+      return `
+        <div class="card client-card" onclick="openClientDetail('${c.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <span class="${nameClass}">${escapeHtml(c.name)}</span>
+            <span class="pill">${opLabel}</span>
+          </div>
+          ${c.itemDesc ? `<div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${escapeHtml(c.itemDesc)}</div>` : ""}
+          <div class="amount-big">${fmtMoney(st.remaining)} <span style="font-size:0.78rem; font-weight:400; color:var(--muted);">pendiente</span></div>
+          <div class="meta-row">
+            <span>Interés ${freqLabel.toLowerCase()}: ${fmtMoney(st.cycleInterest)}</span>
+            <span>${st.remaining === 0 ? "Saldado" : freqLabel}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openClientDetail(id) {
+    activeClientId = id;
+    const c = state.clients.find(x => x.id === id);
+    if (!c) return;
+    const st = getClientStats(c);
+
+    document.getElementById("detailName").textContent = c.name;
+    const opLabel = c.opType === "ARTEFACTO" ? "Artefacto" : "Préstamo / Microcrédito";
+    const freqLabel = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
+    document.getElementById("detailSub").textContent = `${opLabel} · ${freqLabel} (${c.rate}%)${c.phone ? " · " + c.phone : ""}`;
+
+    const alertBox = document.getElementById("detailInterestAlert");
+    if (st.isInterestOnlyStreak) {
+      alertBox.style.display = "block";
+      alertBox.textContent = `Lleva ${st.streakLabel} abonando solo interés.`;
+    } else {
+      alertBox.style.display = "none";
+    }
+
+    document.getElementById("detailInitCap").textContent = fmtMoney(st.initial);
+    document.getElementById("detailRemCap").textContent = fmtMoney(st.remaining);
+    document.getElementById("detailCycleInt").textContent = fmtMoney(st.cycleInterest);
+
+    // Registro total: barra y proporciones frente al capital real
+    const totalPaid = st.capPaid + st.intPaid;
+    const capShare = totalPaid > 0 ? (st.capPaid / totalPaid) * 100 : 0;
+    const intShare = totalPaid > 0 ? (st.intPaid / totalPaid) * 100 : 0;
+    const capPctOfReal = st.initial > 0 ? Math.min(100, (st.capPaid / st.initial) * 100) : 0;
+    const intPctOfReal = st.initial > 0 ? (st.intPaid / st.initial) * 100 : 0;
+
+    document.getElementById("barCap").style.width = capShare.toFixed(1) + "%";
+    document.getElementById("barInt").style.width = intShare.toFixed(1) + "%";
+    document.getElementById("legCap").textContent = `Capital pagado: ${fmtMoney(st.capPaid)} (${capPctOfReal.toFixed(0)}% del capital)`;
+    document.getElementById("legInt").textContent = `Intereses pagados: ${fmtMoney(st.intPaid)} (${intPctOfReal.toFixed(0)}% del capital)`;
+
+    let miniMsg = "";
+    if (totalPaid === 0) {
+      miniMsg = "Aún no se han registrado abonos en esta cuenta.";
+    } else if (st.remaining === 0) {
+      miniMsg = `Cuenta saldada. Se recuperó el 100% del capital inicial y se generaron ${fmtMoney(st.intPaid)} en intereses.`;
+    } else {
+      miniMsg = `Ha cubierto ${capPctOfReal.toFixed(0)}% del capital real (${fmtMoney(st.capPaid)}) y aportado ${fmtMoney(st.intPaid)} en intereses.`;
+    }
+    document.getElementById("totalMiniMsg").textContent = miniMsg;
+
+    const histEl = document.getElementById("paymentHistoryList");
+    const payments = [...(c.payments || [])].sort((a, b) => b.date.localeCompare(a.date));
+    if (!payments.length) {
+      histEl.innerHTML = `<p style="font-size:0.85rem; color:var(--muted);">Sin abonos registrados.</p>`;
+    } else {
+      histEl.innerHTML = payments.map(p => {
+        const modeLabel = p.mode === "SOLO_INTERES" ? "Solo interés" : p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto";
+        return `
+          <div class="history-item">
+            <div>
+              <strong>${fmtMoney(p.amount)}</strong> · <span>${modeLabel}</span>
+              ${p.edited ? `<span class="edited-tag">Editado</span>` : ""}
+              <div style="font-size:0.78rem; color:var(--muted);">
+                ${p.date} · Capital: ${fmtMoney(p.capitalApplied)} | Interés: ${fmtMoney(p.interestApplied)}
+                ${p.note ? " · " + escapeHtml(p.note) : ""}
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openEditPayment('${c.id}', '${p.id}')">Editar</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    openModal("clientDetailModal");
+  }
+
+  function openNewClientModal() {
+    document.getElementById("clientFormTitle").textContent = "Nuevo Registro";
+    document.getElementById("editClientId").value = "";
+    document.getElementById("clientForm").reset();
+    document.getElementById("cDate").value = todayISO();
+    document.getElementById("cRate").value = "10";
+    openModal("clientFormModal");
+  }
+
+  function openEditClientModal(id) {
+    const c = state.clients.find(x => x.id === id);
+    if (!c) return;
+    document.getElementById("clientFormTitle").textContent = "Editar Cuenta";
+    document.getElementById("editClientId").value = c.id;
+    document.getElementById("cName").value = c.name;
+    document.getElementById("cPhone").value = c.phone || "";
+    document.getElementById("cOpType").value = c.opType || "PRESTAMO";
+    document.getElementById("cItemDesc").value = c.itemDesc || "";
+    document.getElementById("cCapital").value = c.capital;
+    document.getElementById("cRate").value = c.rate;
+    document.getElementById("cFreq").value = c.frequency || "SEMANAL";
+    document.getElementById("cDate").value = c.startDate || todayISO();
+    document.getElementById("cNotes").value = c.notes || "";
+    closeModal("clientDetailModal");
+    openModal("clientFormModal");
+  }
+
+  document.getElementById("clientForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const id = document.getElementById("editClientId").value;
+    const payload = {
+      name: document.getElementById("cName").value.trim(),
+      phone: document.getElementById("cPhone").value.trim(),
+      opType: document.getElementById("cOpType").value,
+      itemDesc: document.getElementById("cItemDesc").value.trim(),
+      capital: parseFloat(document.getElementById("cCapital").value),
+      rate: parseFloat(document.getElementById("cRate").value),
+      frequency: document.getElementById("cFreq").value,
+      startDate: document.getElementById("cDate").value,
+      notes: document.getElementById("cNotes").value.trim()
+    };
+
+    if (id) {
+      const idx = state.clients.findIndex(x => x.id === id);
+      if (idx !== -1) state.clients[idx] = { ...state.clients[idx], ...payload };
+    } else {
+      state.clients.unshift({ id: uid(), ...payload, payments: [] });
+    }
+
+    saveState();
+    closeModal("clientFormModal");
+    renderClients();
+    if (financeUnlocked) renderFinance();
+  });
+
+  function openNewPaymentModal(clientId) {
+    const c = state.clients.find(x => x.id === clientId);
+    if (!c) return;
+    const st = getClientStats(c);
+
+    document.getElementById("paymentModalTitle").textContent = "Registrar Abono";
+    document.getElementById("payClientId").value = clientId;
+    document.getElementById("editPaymentId").value = "";
+    document.getElementById("paymentForm").reset();
+    document.getElementById("paymentForm").style.display = "block";
+    document.getElementById("receiptContainer").style.display = "none";
+
+    document.getElementById("payDate").value = todayISO();
+    document.getElementById("payMode").value = "MIXTO";
+    document.getElementById("payInterestPart").value = st.cycleInterest.toFixed(2);
+    toggleMixedBox();
+    openModal("paymentModal");
+  }
+
+  function openEditPayment(clientId, paymentId) {
+    const c = state.clients.find(x => x.id === clientId);
+    if (!c) return;
+    const p = (c.payments || []).find(x => x.id === paymentId);
+    if (!p) return;
+
+    document.getElementById("paymentModalTitle").textContent = "Editar Abono";
+    document.getElementById("payClientId").value = clientId;
+    document.getElementById("editPaymentId").value = paymentId;
+    document.getElementById("paymentForm").style.display = "block";
+    document.getElementById("receiptContainer").style.display = "none";
+
+    document.getElementById("payMode").value = p.mode;
+    document.getElementById("payAmount").value = p.amount;
+    document.getElementById("payDate").value = p.date;
+    document.getElementById("payInterestPart").value = p.interestApplied;
+    document.getElementById("payNote").value = p.note || "";
+    toggleMixedBox();
+    openModal("paymentModal");
+  }
+
+  function toggleMixedBox() {
+    const mode = document.getElementById("payMode").value;
+    document.getElementById("mixedSplitBox").style.display = mode === "MIXTO" ? "block" : "none";
+  }
+  document.getElementById("payMode").addEventListener("change", toggleMixedBox);
+
+  document.getElementById("paymentForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const clientId = document.getElementById("payClientId").value;
+    const editPayId = document.getElementById("editPaymentId").value;
+    const c = state.clients.find(x => x.id === clientId);
+    if (!c) return;
+
+    const mode = document.getElementById("payMode").value;
+    const amount = parseFloat(document.getElementById("payAmount").value);
+    const date = document.getElementById("payDate").value;
+    const note = document.getElementById("payNote").value.trim();
+
+    let interestApplied = 0;
+    let capitalApplied = 0;
+
+    if (mode === "SOLO_INTERES") {
+      interestApplied = amount;
+      capitalApplied = 0;
+    } else if (mode === "SOLO_CAPITAL") {
+      interestApplied = 0;
+      capitalApplied = amount;
+    } else {
+      interestApplied = Math.min(amount, Math.max(0, parseFloat(document.getElementById("payInterestPart").value) || 0));
+      capitalApplied = Math.max(0, amount - interestApplied);
+    }
+
+    c.payments = c.payments || [];
+    if (editPayId) {
+      const idx = c.payments.findIndex(x => x.id === editPayId);
+      if (idx !== -1) {
+        c.payments[idx] = {
+          ...c.payments[idx],
+          mode,
+          amount,
+          interestApplied,
+          capitalApplied,
+          date,
+          note,
+          edited: true
+        };
+      }
+    } else {
+      c.payments.push({
+        id: uid(),
+        mode,
+        amount,
+        interestApplied,
+        capitalApplied,
+        date,
+        note,
+        edited: false
+      });
+    }
+
+    saveState();
+    renderClients();
+    if (financeUnlocked) renderFinance();
+
+    const st = getClientStats(c);
+    const modeLabel = mode === "SOLO_INTERES" ? "Solo interés" : mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto";
+
+    document.getElementById("recClient").textContent = c.name;
+    document.getElementById("recDate").textContent = date;
+    document.getElementById("recMode").textContent = modeLabel;
+    document.getElementById("recInt").textContent = fmtMoney(interestApplied);
+    document.getElementById("recCap").textContent = fmtMoney(capitalApplied);
+    document.getElementById("recRem").textContent = fmtMoney(st.remaining);
+
+    document.getElementById("paymentForm").style.display = "none";
+    document.getElementById("receiptContainer").style.display = "block";
+  });
+
+  document.getElementById("btnCopyReceipt").addEventListener("click", () => {
+    const text = [
+      "CrediControl LISCANO - Comprobante",
+      `Cliente: ${document.getElementById("recClient").textContent}`,
+      `Fecha: ${document.getElementById("recDate").textContent}`,
+      `Modalidad: ${document.getElementById("recMode").textContent}`,
+      `Interés descontado: ${document.getElementById("recInt").textContent}`,
+      `Reducción de capital real: ${document.getElementById("recCap").textContent}`,
+      `Capital pendiente restante: ${document.getElementById("recRem").textContent}`
+    ].join("
+");
+    navigator.clipboard?.writeText(text);
+    alert("Recibo copiado al portapapeles.");
+  });
+
+  document.getElementById("btnQuickCloseReceipt").addEventListener("click", () => {
+    closeModal("paymentModal");
+    closeModal("clientDetailModal");
+    switchTab("clientes");
+  });
+
+  // Control Financiero
+  function renderFinance() {
+    let totalLent = 0;
+    let totalStreet = 0;
+    let totalCapRecovered = 0;
+    let totalRealProfit = 0;
+    let countPrestamo = 0;
+    let countArtefacto = 0;
+    let interestOnlyCount = 0;
+
+    state.clients.forEach(c => {
+      const st = getClientStats(c);
+      totalLent += st.initial;
+      totalStreet += st.remaining;
+      totalCapRecovered += st.capPaid;
+      totalRealProfit += st.intPaid;
+      if (c.opType === "ARTEFACTO") countArtefacto++;
+      else countPrestamo++;
+      if (st.isInterestOnlyStreak) interestOnlyCount++;
+    });
+
+    document.getElementById("financeKpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Capital activo en la calle</div><div class="kpi-val">${fmtMoney(totalStreet)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ganancias reales (intereses)</div><div class="kpi-val" style="color:var(--success);">${fmtMoney(totalRealProfit)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Capital recuperado</div><div class="kpi-val">${fmtMoney(totalCapRecovered)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total colocado histórico</div><div class="kpi-val">${fmtMoney(totalLent)}</div></div>
+    `;
+
+    document.getElementById("financeBreakdown").innerHTML = `
+      <p style="margin-bottom:6px;">• Operaciones de <strong>Préstamo / Microcrédito</strong>: ${countPrestamo}</p>
+      <p style="margin-bottom:6px;">• Operaciones de <strong>Artefacto</strong>: ${countArtefacto}</p>
+      <p>• Cuentas actualmente en racha de <strong>solo interés</strong>: ${interestOnlyCount}</p>
+    `;
+  }
+
+  function refreshFinanceLockState() {
+    if (!state.settings.pin) {
+      financeUnlocked = true;
+      document.getElementById("financeLockBox").style.display = "none";
+      document.getElementById("financeContent").style.display = "block";
+      renderFinance();
+    } else if (financeUnlocked) {
+      document.getElementById("financeLockBox").style.display = "none";
+      document.getElementById("financeContent").style.display = "block";
+      renderFinance();
+    } else {
+      document.getElementById("financeLockBox").style.display = "block";
+      document.getElementById("financeContent").style.display = "none";
+      document.getElementById("pinUnlockInput").value = "";
+      document.getElementById("pinErrorMsg").style.display = "none";
+    }
+  }
+
+  document.getElementById("btnUnlockFinance").addEventListener("click", () => {
+    const val = document.getElementById("pinUnlockInput").value.trim();
+    if (val === state.settings.pin) {
+      financeUnlocked = true;
+      refreshFinanceLockState();
+    } else {
+      document.getElementById("pinErrorMsg").style.display = "block";
+    }
+  });
+
+  document.getElementById("btnLockFinance").addEventListener("click", () => {
+    financeUnlocked = false;
+    refreshFinanceLockState();
+  });
+
+  // Ajustes y Respaldo
+  function loadSettingsUI() {
+    document.getElementById("cloudUrlInput").value = state.settings.cloudUrl || "";
+    document.getElementById("autoBackupCheck").checked = !!state.settings.autoBackup;
+    document.getElementById("pinStatusNote").textContent = state.settings.pin
+      ? "Estado del PIN: Activo (protegiendo Control Financiero)."
+      : "Estado del PIN: Sin configurar (acceso libre).";
+    updateCloudStatusUI();
+  }
+
+  document.getElementById("btnSaveCloudCfg").addEventListener("click", () => {
+    state.settings.cloudUrl = document.getElementById("cloudUrlInput").value.trim();
+    state.settings.autoBackup = document.getElementById("autoBackupCheck").checked;
+    saveState(false);
+    loadSettingsUI();
+    alert("Configuración de nube guardada.");
+  });
+
+  document.getElementById("btnSyncNow").addEventListener("click", () => syncToCloud(false));
+
+  document.getElementById("btnSavePin").addEventListener("click", () => {
+    const p = document.getElementById("newPinInput").value.trim();
+    if (p.length < 4) {
+      alert("El PIN debe tener al menos 4 dígitos.");
+      return;
+    }
+    state.settings.pin = p;
+    financeUnlocked = false;
+    document.getElementById("newPinInput").value = "";
+    saveState();
+    loadSettingsUI();
+    alert("PIN de seguridad guardado.");
+  });
+
+  document.getElementById("btnRemovePin").addEventListener("click", () => {
+    state.settings.pin = "";
+    financeUnlocked = true;
+    saveState();
+    loadSettingsUI();
+    alert("PIN eliminado.");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `respaldo-credicontrol-liscano-${todayISO()}.json`;
+    a.click();
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const imported = JSON.parse(ev.target.result);
+        if (!Array.isArray(imported.clients)) throw new Error("Formato inválido");
+        state.clients = imported.clients;
+        if (imported.settings) {
+          state.settings = { ...state.settings, ...imported.settings };
+        }
+        saveState();
+        renderClients();
+        loadSettingsUI();
+        alert("Respaldo importado correctamente.");
+      } catch (err) {
+        alert("El archivo seleccionado no es un respaldo válido.");
+      }
+    };
+    reader.readAsText(file);
+  });
+
+  // Navegación y eventos
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabName));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + tabName));
+    if (tabName === "finanzas") refreshFinanceLockState();
+    if (tabName === "ajustes") loadSettingsUI();
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("btnNewClient").addEventListener("click", openNewClientModal);
+  document.getElementById("searchInput").addEventListener("input", renderClients);
+  document.getElementById("filterOpType").addEventListener("change", renderClients);
+  document.getElementById("filterStatus").addEventListener("change", renderClients);
+
+  document.getElementById("btnOpenPayModal").addEventListener("click", () => {
+    if (activeClientId) openNewPaymentModal(activeClientId);
+  });
+  document.getElementById("btnEditCurrentClient").addEventListener("click", () => {
+    if (activeClientId) openEditClientModal(activeClientId);
+  });
+  document.getElementById("btnDeleteCurrentClient").addEventListener("click", () => {
+    if (!activeClientId) return;
+    if (confirm("¿Seguro que deseas eliminar este registro y su historial?")) {
+      state.clients = state.clients.filter(x => x.id !== activeClientId);
+      saveState();
+      closeModal("clientDetailModal");
+      renderClients();
+      if (financeUnlocked) renderFinance();
+    }
+  });
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function escapeHtml(str) {
+    return String(str || "").replace(/[&<>"']/g, s => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[s]));
+  }
+
+  // Inicialización
+  loadState();
+  updateCloudStatusUI();
+  renderClients();
+</script>
+</body>
+</html>
