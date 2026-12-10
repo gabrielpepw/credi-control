@@ -275,7 +275,8 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button type="button" class="btn-primary" id="btnSaveCloud">Guardar nube</button>
-        <button type="button" class="btn-teal" id="btnSyncCloud">Sincronizar ahora</button>
+        <button type="button" class="btn-teal" id="btnSyncCloud">Subir respaldo</button>
+        <button type="button" class="btn-wa" id="btnLoadCloud">Cargar última copia de seguridad</button>
       </div>
       <p id="cloudNote" style="font-size:0.8rem; color:#94a3b8; margin-top:8px;"></p>
     </div>
@@ -1575,7 +1576,7 @@
     if (!u) { if (!silent) showToast("Pon primero la URL de la nube"); return; }
     fetch(u, {
       method: "POST", mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ app: "CrediControl LISCANO", date: new Date().toISOString(), clients: appData.clients })
     }).then(function () {
       var now = new Date();
@@ -1585,6 +1586,48 @@
     }).catch(function () {
       if (!silent) showToast("Error al sincronizar");
     });
+  }
+
+  function loadCloud(silent) {
+    var fieldVal = document.getElementById("cloudUrlField") ? document.getElementById("cloudUrlField").value.trim() : "";
+    var u = fieldVal || (appData.config.cloudUrl || "").trim();
+    if (!u) {
+      if (!silent) showToast("Pon primero la URL de la nube (/exec)");
+      return;
+    }
+    appData.config.cloudUrl = u;
+    if (!silent) showToast("Cargando copia de seguridad...");
+
+    fetch(u, { method: "GET" })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        var rawList = Array.isArray(data)
+          ? data
+          : (data && Array.isArray(data.clients) ? data.clients : (data && data.payload && Array.isArray(data.payload.clients) ? data.payload.clients : null));
+
+        if (!rawList) {
+          if (!silent) showToast("No se encontraron clientes en la copia de seguridad");
+          return;
+        }
+
+        var loaded = [];
+        for (var i = 0; i < rawList.length; i++) {
+          var nc = normalizeClient(rawList[i]);
+          if (nc) loaded.push(nc);
+        }
+
+        appData.clients = loaded;
+        var now = new Date();
+        appData.config.lastSync = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        saveStore(false);
+        drawClients();
+        drawSettings();
+        if (finUnlocked) drawFinance();
+        if (!silent) showToast("Copia cargada: " + loaded.length + " cliente(s)");
+      })
+      .catch(function () {
+        if (!silent) showToast("Error al descargar copia. Verifica el acceso del script.");
+      });
   }
 
   function setPin() {
@@ -1733,6 +1776,7 @@
     document.getElementById("btnSaveGrace").addEventListener("click", saveGrace);
     document.getElementById("btnSaveCloud").addEventListener("click", saveCloud);
     document.getElementById("btnSyncCloud").addEventListener("click", function () { syncCloud(false); });
+    document.getElementById("btnLoadCloud").addEventListener("click", function () { loadCloud(false); });
     document.getElementById("btnSetPin").addEventListener("click", setPin);
     document.getElementById("btnClearPin").addEventListener("click", clearPin);
     document.getElementById("btnExportJson").addEventListener("click", exportJson);
@@ -1756,4 +1800,4 @@
 })();
 </script>
 </body>
-        </html>
+  </html>
