@@ -17,11 +17,11 @@
       color: #f8fafc;
       min-height: 100vh;
       padding: 14px;
-      padding-bottom: 64px;
+      padding-bottom: 68px;
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
@@ -176,6 +176,42 @@
       padding: 16px;
       margin-bottom: 14px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .fin-hero {
+      background: linear-gradient(135deg, rgba(49, 46, 129, 0.65) 0%, rgba(15, 23, 42, 0.95) 60%, rgba(13, 148, 136, 0.35) 100%);
+      border: 1px solid rgba(129, 140, 248, 0.4);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .settings-group {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.58) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 1px solid rgba(100, 116, 139, 0.38);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .settings-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .settings-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.22);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
     }
 
     .quick-pills {
@@ -346,7 +382,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.82);
       justify-content: center;
       align-items: center;
       padding: 12px;
@@ -361,11 +397,11 @@
       border: 1px solid #334155;
       border-radius: 16px;
       width: 100%;
-      max-width: 580px;
-      max-height: 90vh;
+      max-width: 600px;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 16px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
     }
 
     .modal-top {
@@ -482,17 +518,53 @@
 
     .pay-row {
       border-top: 1px solid #1f2937;
-      padding: 8px 0;
+      padding: 9px 0;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 0.84rem;
+    }
+
+    .pay-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .thumb-img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .preview-box {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px;
+    }
+
+    .preview-box img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #475569;
     }
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -500,8 +572,8 @@
     .kpi {
       background: #1e293b;
       border: 1px solid #334155;
-      border-radius: 11px;
-      padding: 11px;
+      border-radius: 12px;
+      padding: 12px;
     }
     .kpi small {
       display: block;
@@ -509,19 +581,50 @@
       color: #94a3b8;
     }
     .kpi strong {
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       color: #a5b4fc;
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .sub-panel {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(71, 85, 105, 0.45);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
     }
 
     .receipt {
       background: #1e293b;
       border: 1px dashed #64748b;
-      border-radius: 11px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 13px;
       font-size: 0.86rem;
     }
     .receipt p {
       margin-bottom: 5px;
+    }
+
+    .receipt-canvas-wrap {
+      margin-top: 10px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .receipt-canvas-wrap img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      border: 1px solid #475569;
     }
 
     .toast {
@@ -619,33 +722,48 @@
     </div>
 
     <div id="finCard" class="card" style="display:none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
-        <h2 style="font-size:1.08rem;">Resumen Financiero</h2>
-        <button type="button" class="btn-sm" id="btnLockPin">Bloquear</button>
+      <div class="fin-hero">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+          <div>
+            <h2 style="font-size:1.12rem;">Resumen Financiero</h2>
+            <p style="font-size:0.78rem; color:#cbd5e1;">Panorama general de saldo activo, intereses y líneas de crédito</p>
+          </div>
+          <button type="button" class="btn-sm" id="btnLockPin">Bloquear</button>
+        </div>
+        <div id="finKpis" class="kpi-grid"></div>
       </div>
-      <div id="finKpis" class="kpi-grid"></div>
-      <div id="finExtra" style="font-size:0.86rem; color:#cbd5e1;"></div>
+
+      <div id="finBreakdown" class="breakdown-grid"></div>
+      <div id="finExtra" style="font-size:0.85rem; color:#cbd5e1; margin-top:12px;"></div>
     </div>
   </div>
 
   <!-- AJUSTES Y RESPALDO -->
   <div id="view-ajustes" class="view" style="display:none;">
-    <div class="card">
-      <h2 style="font-size:1.04rem; margin-bottom:8px;">Días de gracia para mora</h2>
+    <div class="settings-group">
+      <div class="settings-head">
+        <h2 style="font-size:1.04rem;">Reglas de mora y ciclos</h2>
+        <span class="settings-badge">Cobranza</span>
+      </div>
       <div class="row2">
         <div class="field">
-          <label for="graceDays">Días sin abono para marcar "En mora"</label>
+          <label for="graceDays">Días de gracia para mora</label>
           <input type="number" id="graceDays" min="1" max="120" value="14" />
         </div>
         <div class="field" style="display:flex; align-items:flex-end;">
           <button type="button" class="btn-primary" id="btnSaveGrace">Guardar días de mora</button>
         </div>
       </div>
-      <p class="hint">Si un cliente con saldo pendiente no tiene abonos en esa cantidad de días, aparece en "Morosos / En mora".</p>
+      <p class="hint">
+        El umbral aplica a los días transcurridos desde el último abono o fecha de inicio. Si un préstamo es quincenal (cada 14-15 días) y colocas 7 días, se evaluará a partir de 7 días sin abono; si buscas tolerancia tras el ciclo quincenal, usa 14 o 21 días.
+      </p>
     </div>
 
-    <div class="card">
-      <h2 style="font-size:1.04rem; margin-bottom:8px;">Respaldo en la nube</h2>
+    <div class="settings-group">
+      <div class="settings-head">
+        <h2 style="font-size:1.04rem;">Respaldo en la nube</h2>
+        <span class="settings-badge">Sincronización</span>
+      </div>
       <div class="field">
         <label for="cloudUrlField">URL de Google Apps Script (/exec)</label>
         <input type="url" id="cloudUrlField" placeholder="https://script.google.com/macros/s/.../exec" />
@@ -663,8 +781,11 @@
       <p id="cloudNote" style="font-size:0.8rem; color:#94a3b8; margin-top:8px;"></p>
     </div>
 
-    <div class="card">
-      <h2 style="font-size:1.04rem; margin-bottom:8px;">PIN de Control Financiero</h2>
+    <div class="settings-group">
+      <div class="settings-head">
+        <h2 style="font-size:1.04rem;">Seguridad (PIN)</h2>
+        <span class="settings-badge">Acceso</span>
+      </div>
       <div class="row2">
         <div class="field">
           <label for="newPinField">Nuevo PIN (4 a 8 caracteres)</label>
@@ -678,8 +799,11 @@
       <p id="pinStatusText" style="font-size:0.8rem; color:#94a3b8;"></p>
     </div>
 
-    <div class="card">
-      <h2 style="font-size:1.04rem; margin-bottom:8px;">Copia manual (JSON)</h2>
+    <div class="settings-group">
+      <div class="settings-head">
+        <h2 style="font-size:1.04rem;">Copia manual (JSON)</h2>
+        <span class="settings-badge">Archivo local</span>
+      </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button type="button" id="btnExportJson">Exportar JSON</button>
         <button type="button" id="btnImportTrigger">Importar JSON</button>
@@ -773,8 +897,8 @@
             <input type="text" id="recDesc" placeholder="Ej. Microcrédito personal" />
           </div>
           <div class="field">
-            <label for="recCap">Capital inicial ($) *</label>
-            <input type="number" id="recCap" step="0.01" min="0.01" />
+            <label for="recCap">Monto prestado / capital inicial ($) *</label>
+            <input type="number" id="recCap" step="0.01" min="0.01" placeholder="Ej. 100.00" />
           </div>
         </div>
       </div>
@@ -822,7 +946,7 @@
 
     <div class="sum3">
       <div class="stat-box">
-        <small id="lblInitBox">Capital inicial</small>
+        <small id="lblInitBox">Monto prestado</small>
         <strong id="detInit">$0.00</strong>
       </div>
       <div class="stat-box">
@@ -892,9 +1016,9 @@
   </div>
 </div>
 
-<!-- MODAL ABONO + METODO/CONFIRMACION + RECIBO -->
+<!-- MODAL ABONO + METODO/CONFIRMACION + IMAGEN REFERENCIA + RECIBO -->
 <div id="modalPay" class="modal-bg">
-  <div class="modal" style="max-width:450px;">
+  <div class="modal" style="max-width:480px;">
     <div class="modal-top">
       <h2 id="payModalTitle" style="font-size:1.06rem;">Registrar abono</h2>
       <button type="button" class="btn-sm" data-close="modalPay">Cerrar</button>
@@ -950,6 +1074,18 @@
       </div>
 
       <div class="field">
+        <label for="payProofInput">Imagen de referencia / captura de pago (opcional)</label>
+        <input type="file" id="payProofInput" accept="image/*" />
+        <div id="payProofPreviewBox" class="preview-box" style="display:none;">
+          <img id="payProofPreviewImg" alt="Vista previa comprobante" />
+          <div style="flex:1;">
+            <div style="font-size:0.78rem; color:#cbd5e1;">Comprobante adjunto</div>
+            <button type="button" class="btn-rose btn-sm" style="margin-top:5px;" id="btnRemoveProof">Quitar imagen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
         <label for="payNote">Nota adicional</label>
         <input type="text" id="payNote" placeholder="Observación breve..." />
       </div>
@@ -971,11 +1107,28 @@
         <p><strong>Interés ($):</strong> <span id="rcInt"></span></p>
         <p><strong>Capital descontado ($):</strong> <span id="rcCap"></span></p>
         <p style="margin-bottom:0;"><strong>Saldo restante ($):</strong> <span id="rcRem"></span></p>
+        <div class="receipt-canvas-wrap">
+          <img id="rcImgPreview" alt="Imagen del recibo" />
+        </div>
       </div>
-      <div style="display:flex; gap:8px; margin-top:10px;">
-        <button type="button" style="flex:1;" id="btnCopyReceipt">Copiar recibo</button>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+        <button type="button" class="btn-wa" style="flex:1;" id="btnSendReceiptPhoto">Enviar foto del recibo</button>
+        <button type="button" style="flex:1;" id="btnCopyReceipt">Copiar texto</button>
         <button type="button" class="btn-primary" style="flex:1;" id="btnDoneReceipt">Listo</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VISOR DE IMAGEN DE REFERENCIA -->
+<div id="modalImageView" class="modal-bg">
+  <div class="modal" style="max-width:460px;">
+    <div class="modal-top">
+      <h2 id="imgViewTitle" style="font-size:1.04rem;">Comprobante de pago</h2>
+      <button type="button" class="btn-sm" data-close="modalImageView">Cerrar</button>
+    </div>
+    <div style="text-align:center;">
+      <img id="imgViewFull" alt="Comprobante ampliado" style="max-width:100%; max-height:70vh; border-radius:10px; border:1px solid #334155;" />
     </div>
   </div>
 </div>
@@ -991,8 +1144,8 @@ window.addEventListener("error", function (e) {
   }
 });
 
-var STORAGE_KEY = "credicontrol_liscano_v4";
-var LEGACY_KEYS = ["credicontrol_liscano_v3", "credicontrol_liscano_v2", "credicontrol_liscano_v1"];
+var STORAGE_KEY = "credicontrol_liscano_v5";
+var LEGACY_KEYS = ["credicontrol_liscano_v4", "credicontrol_liscano_v3", "credicontrol_liscano_v2", "credicontrol_liscano_v1"];
 var memStore = "";
 var appData = {
   clients: [],
@@ -1000,6 +1153,8 @@ var appData = {
 };
 var currentClientId = null;
 var finUnlocked = false;
+var currentProofDataUrl = "";
+var currentReceiptDataUrl = "";
 
 function showToast(msg) {
   var el = document.getElementById("toast");
@@ -1066,6 +1221,7 @@ function normalizeClient(raw) {
       mode: p.mode || "MIXTO",
       method: p.method || p.metodo || "Divisas ($)",
       ref: p.ref || p.referencia || "",
+      proofImage: p.proofImage || p.comprobante || "",
       amount: Number(p.amount !== undefined ? p.amount : (p.monto || 0)) || 0,
       interestApplied: Number(p.interestApplied !== undefined ? p.interestApplied : (p.interes || 0)) || 0,
       capitalApplied: Number(p.capitalApplied !== undefined ? p.capitalApplied : (p.capital || 0)) || 0,
@@ -1326,7 +1482,9 @@ function drawClients() {
 
       var sub = document.createElement("div");
       sub.className = "sub";
-      sub.textContent = formatItemSummary(c) + (isArt ? " · Inicial: " + fmtMoney(st.initialDown) : "");
+      sub.textContent = isArt
+        ? formatItemSummary(c) + " · Inicial: " + fmtMoney(st.initialDown)
+        : formatItemSummary(c) + " · Prestado: " + fmtMoney(st.initial);
       card.appendChild(sub);
 
       if (c.address) {
@@ -1524,6 +1682,13 @@ function deleteCurrentClient() {
   showToast("Registro eliminado");
 }
 
+function openImageViewer(title, dataUrl) {
+  if (!dataUrl) return;
+  document.getElementById("imgViewTitle").textContent = title || "Comprobante de pago";
+  document.getElementById("imgViewFull").src = dataUrl;
+  openBox("modalImageView");
+}
+
 function openDetail(id) {
   var c = getClient(id);
   if (!c) return;
@@ -1555,7 +1720,7 @@ function openDetail(id) {
 
   document.getElementById("detOver200Advice").style.display = st.over200 ? "block" : "none";
 
-  document.getElementById("lblInitBox").textContent = isArt ? "Monto inicial / Inicial ($)" : "Capital inicial";
+  document.getElementById("lblInitBox").textContent = isArt ? "Monto inicial / Inicial ($)" : "Monto prestado ($)";
   document.getElementById("detInit").textContent = isArt
     ? fmtMoney(st.initial) + " (Inic: " + fmtMoney(st.initialDown) + ")"
     : fmtMoney(st.initial);
@@ -1595,24 +1760,58 @@ function openDetail(id) {
         var refTxt = p.ref ? " · Ref: " + p.ref : "";
         var row = document.createElement("div");
         row.className = "pay-row";
-        var left = document.createElement("div");
+
+        var leftWrap = document.createElement("div");
+        leftWrap.className = "pay-left";
+
+        if (p.proofImage) {
+          var thumb = document.createElement("img");
+          thumb.className = "thumb-img";
+          thumb.src = p.proofImage;
+          thumb.alt = "Referencia de pago";
+          thumb.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            openImageViewer("Comprobante · " + c.name + " (" + (p.date || "") + ")", p.proofImage);
+          });
+          leftWrap.appendChild(thumb);
+        }
+
+        var textCol = document.createElement("div");
         var strong = document.createElement("strong");
         strong.textContent = fmtMoney(p.amount) + " · " + mTxt + " (" + methodTxt + ")" + (p.edited ? " [Editado]" : "");
         var sub = document.createElement("div");
         sub.style.fontSize = "0.76rem";
         sub.style.color = "#94a3b8";
         sub.textContent = (p.date || "") + refTxt + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + p.note : "");
-        left.appendChild(strong);
-        left.appendChild(sub);
+        textCol.appendChild(strong);
+        textCol.appendChild(sub);
+        leftWrap.appendChild(textCol);
+
+        var actCol = document.createElement("div");
+        actCol.style.display = "flex";
+        actCol.style.gap = "6px";
+        actCol.style.flexShrink = "0";
+
+        if (p.proofImage) {
+          var viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "btn-sm";
+          viewBtn.textContent = "Ver foto";
+          viewBtn.addEventListener("click", function () {
+            openImageViewer("Comprobante · " + c.name + " (" + (p.date || "") + ")", p.proofImage);
+          });
+          actCol.appendChild(viewBtn);
+        }
 
         var editBtn = document.createElement("button");
         editBtn.type = "button";
         editBtn.className = "btn-sm";
         editBtn.textContent = "Editar";
         editBtn.addEventListener("click", function () { openPayModal(c.id, p.id); });
+        actCol.appendChild(editBtn);
 
-        row.appendChild(left);
-        row.appendChild(editBtn);
+        row.appendChild(leftWrap);
+        row.appendChild(actCol);
         hist.appendChild(row);
       })(pays[i]);
     }
@@ -1695,6 +1894,50 @@ function getMaxCapitalAvailable(c, editingPayId) {
   return maxCap < 0 ? 0 : maxCap;
 }
 
+function setProofPreview(dataUrl) {
+  currentProofDataUrl = dataUrl || "";
+  var box = document.getElementById("payProofPreviewBox");
+  var img = document.getElementById("payProofPreviewImg");
+  if (currentProofDataUrl) {
+    img.src = currentProofDataUrl;
+    box.style.display = "flex";
+  } else {
+    img.src = "";
+    box.style.display = "none";
+  }
+}
+
+function handleProofFileChange(ev) {
+  var f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function (e) {
+    var src = String(e.target.result || "");
+    var img = new Image();
+    img.onload = function () {
+      var maxW = 900;
+      var w = img.width;
+      var h = img.height;
+      if (w > maxW) {
+        h = Math.round((h * maxW) / w);
+        w = maxW;
+      }
+      var canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      setProofPreview(canvas.toDataURL("image/jpeg", 0.78));
+    };
+    img.onerror = function () {
+      setProofPreview(src);
+    };
+    img.src = src;
+  };
+  reader.readAsDataURL(f);
+  ev.target.value = "";
+}
+
 function openPayModal(cid, pid) {
   var c = getClient(cid);
   if (!c) return;
@@ -1723,6 +1966,7 @@ function openPayModal(cid, pid) {
       document.getElementById("payInt").value = found.interestApplied || 0;
       document.getElementById("payRef").value = found.ref || "";
       document.getElementById("payNote").value = found.note || "";
+      setProofPreview(found.proofImage || "");
       togglePayInt();
       openBox("modalPay");
       return;
@@ -1737,6 +1981,7 @@ function openPayModal(cid, pid) {
   document.getElementById("payInt").value = st.cycleInt.toFixed(2);
   document.getElementById("payRef").value = "";
   document.getElementById("payNote").value = "";
+  setProofPreview("");
   togglePayInt();
   openBox("modalPay");
 }
@@ -1744,6 +1989,47 @@ function openPayModal(cid, pid) {
 function togglePayInt() {
   var m = document.getElementById("payMode").value;
   document.getElementById("payIntBox").style.display = m === "MIXTO" ? "block" : "none";
+}
+
+function generateReceiptImageDataUrl(data) {
+  var canvas = document.createElement("canvas");
+  canvas.width = 540;
+  canvas.height = 380;
+  var ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#6366f1";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+  ctx.fillStyle = "#a5b4fc";
+  ctx.font = "bold 22px system-ui, sans-serif";
+  ctx.fillText("RECIBO — CrediControl LISCANO", 28, 52);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "14px system-ui, sans-serif";
+  ctx.fillText("Comprobante de registro de abono", 28, 76);
+
+  var lines = [
+    "Cliente: " + data.name,
+    "Fecha: " + data.date,
+    "Método: " + data.method,
+    "Referencia / Conf.: " + (data.ref || "Sin referencia"),
+    "Aplicación: " + data.mode,
+    "Interés ($): " + data.intTxt,
+    "Capital descontado ($): " + data.capTxt,
+    "Saldo restante ($): " + data.remTxt
+  ];
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 16px system-ui, sans-serif";
+  for (var i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], 28, 118 + i * 30);
+  }
+
+  return canvas.toDataURL("image/png");
 }
 
 function savePay(ev) {
@@ -1757,6 +2043,7 @@ function savePay(ev) {
   var dt = document.getElementById("payDt").value || todayIso();
   var ref = document.getElementById("payRef").value.trim();
   var note = document.getElementById("payNote").value.trim();
+  var proof = currentProofDataUrl || "";
 
   var iApp = 0, cApp = 0;
 
@@ -1788,6 +2075,7 @@ function savePay(ev) {
         c.payments[i].mode = mode;
         c.payments[i].method = method;
         c.payments[i].ref = ref;
+        c.payments[i].proofImage = proof;
         c.payments[i].amount = amt;
         c.payments[i].interestApplied = iApp;
         c.payments[i].capitalApplied = cApp;
@@ -1803,6 +2091,7 @@ function savePay(ev) {
       mode: mode,
       method: method,
       ref: ref,
+      proofImage: proof,
       amount: amt,
       interestApplied: iApp,
       capitalApplied: cApp,
@@ -1817,16 +2106,65 @@ function savePay(ev) {
   if (finUnlocked) drawFinance();
 
   var stAfter = calcClient(c);
+  var modeLabel = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+  var intStr = fmtMoney(iApp);
+  var capStr = fmtMoney(cApp);
+  var remStr = fmtMoney(stAfter.remaining);
+
   document.getElementById("rcName").textContent = c.name;
   document.getElementById("rcDate").textContent = dt;
   document.getElementById("rcMethod").textContent = method;
   document.getElementById("rcRef").textContent = ref || "Sin referencia";
-  document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
-  document.getElementById("rcInt").textContent = fmtMoney(iApp);
-  document.getElementById("rcCap").textContent = fmtMoney(cApp);
-  document.getElementById("rcRem").textContent = fmtMoney(stAfter.remaining);
+  document.getElementById("rcMode").textContent = modeLabel;
+  document.getElementById("rcInt").textContent = intStr;
+  document.getElementById("rcCap").textContent = capStr;
+  document.getElementById("rcRem").textContent = remStr;
+
+  currentReceiptDataUrl = generateReceiptImageDataUrl({
+    name: c.name,
+    date: dt,
+    method: method,
+    ref: ref,
+    mode: modeLabel,
+    intTxt: intStr,
+    capTxt: capStr,
+    remTxt: remStr
+  });
+  document.getElementById("rcImgPreview").src = currentReceiptDataUrl;
+
   document.getElementById("payForm").style.display = "none";
   document.getElementById("recBox").style.display = "block";
+}
+
+function sendReceiptPhoto() {
+  if (!currentReceiptDataUrl) {
+    showToast("No hay imagen de recibo generada");
+    return;
+  }
+  fetch(currentReceiptDataUrl)
+    .then(function (res) { return res.blob(); })
+    .then(function (blob) {
+      var file = new File([blob], "recibo-credicontrol.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        return navigator.share({
+          files: [file],
+          title: "Recibo CrediControl LISCANO",
+          text: "Recibo de pago — " + document.getElementById("rcName").textContent
+        });
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "recibo-credicontrol.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      showToast("Foto del recibo descargada para enviar");
+    })
+    .catch(function () {
+      showToast("No se pudo compartir directamente; descarga la imagen");
+    });
 }
 
 function copyReceipt() {
@@ -1840,7 +2178,8 @@ function copyReceipt() {
     "Interés ($): " + document.getElementById("rcInt").textContent,
     "Capital descontado ($): " + document.getElementById("rcCap").textContent,
     "Saldo restante ($): " + document.getElementById("rcRem").textContent
-  ].join("\n");
+  ].join("
+");
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).catch(function () {});
@@ -1878,20 +2217,42 @@ function lockPin() { finUnlocked = false; drawFinance(); }
 
 function renderFinanceNumbers() {
   var activeCap = 0, earnedInt = 0, recCap = 0, initCap = 0, moraCount = 0, soloCount = 0;
+  var loanRem = 0, loanInt = 0, artRem = 0, artInt = 0;
+  var weeklyCnt = 0, biweeklyCnt = 0;
+
   for (var i = 0; i < appData.clients.length; i++) {
-    var st = calcClient(appData.clients[i]);
+    var c = appData.clients[i];
+    var st = calcClient(c);
     activeCap += st.remaining;
     earnedInt += st.intPaid;
     recCap += st.capPaid;
     initCap += st.initial;
     if (st.inMora) moraCount += 1;
     if (st.isSoloInt) soloCount += 1;
+
+    if (c.opType === "ARTEFACTO") {
+      artRem += st.remaining;
+      artInt += st.intPaid;
+    } else {
+      loanRem += st.remaining;
+      loanInt += st.intPaid;
+    }
+
+    if (c.frequency === "QUINCENAL") biweeklyCnt += 1;
+    else weeklyCnt += 1;
   }
+
   document.getElementById("finKpis").innerHTML =
     "<div class='kpi'><small>Saldo activo ($)</small><strong>" + fmtMoney(activeCap) + "</strong></div>" +
     "<div class='kpi'><small>Intereses cobrados ($)</small><strong style='color:#34d399;'>" + fmtMoney(earnedInt) + "</strong></div>" +
     "<div class='kpi'><small>Capital recuperado ($)</small><strong>" + fmtMoney(recCap) + "</strong></div>" +
     "<div class='kpi'><small>Monto inicial total ($)</small><strong>" + fmtMoney(initCap) + "</strong></div>";
+
+  document.getElementById("finBreakdown").innerHTML =
+    "<div class='sub-panel'><strong>Préstamos / Microcréditos</strong><br/>Saldo activo: " + fmtMoney(loanRem) + " · Intereses: " + fmtMoney(loanInt) + "</div>" +
+    "<div class='sub-panel'><strong>Artefactos</strong><br/>Saldo activo: " + fmtMoney(artRem) + " · Intereses: " + fmtMoney(artInt) + "</div>" +
+    "<div class='sub-panel'><strong>Frecuencias activas</strong><br/>Semanales: " + weeklyCnt + " · Quincenales: " + biweeklyCnt + "</div>";
+
   document.getElementById("finExtra").textContent = "Morosos: " + moraCount + " · Solo interés: " + soloCount;
 }
 
@@ -2091,7 +2452,10 @@ function bindEvents() {
   document.getElementById("btnDeleteClient").addEventListener("click", deleteCurrentClient);
 
   document.getElementById("payMode").addEventListener("change", togglePayInt);
+  document.getElementById("payProofInput").addEventListener("change", handleProofFileChange);
+  document.getElementById("btnRemoveProof").addEventListener("click", function () { setProofPreview(""); });
   document.getElementById("payForm").addEventListener("submit", savePay);
+  document.getElementById("btnSendReceiptPhoto").addEventListener("click", sendReceiptPhoto);
   document.getElementById("btnCopyReceipt").addEventListener("click", copyReceipt);
   document.getElementById("btnDoneReceipt").addEventListener("click", doneReceipt);
 
