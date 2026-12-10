@@ -31,7 +31,8 @@
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
     button {
       background: #1e293b; color: #f8fafc; border: 1px solid #475569;
-      border-radius: 8px; padding: 9px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+      border-radius: 8px; padding: 9px 14px; font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; touch-action: manipulation; position: relative; z-index: 2;
     }
     button:hover { background: #334155; }
     .tab-btn.active { background: #ffffff; color: #0f172a; border-color: #ffffff; }
@@ -299,7 +300,7 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button type="button" id="btnExportJson">Exportar JSON</button>
         <button type="button" id="btnImportTrigger">Importar JSON</button>
-        <input type="file" id="importFile" accept="*/*" style="display:none;" />
+        <input type="file" id="importFile" accept=".json,application/json,*/*" style="display:none;" />
       </div>
       <p id="importStatusMsg" class="hint" style="margin-top:8px;"></p>
     </div>
@@ -348,7 +349,6 @@
         </div>
       </div>
 
-      <!-- ARTEFACTO -->
       <div id="artefactoFields" style="display:none;">
         <div class="row2">
           <div class="field">
@@ -381,7 +381,6 @@
         </div>
       </div>
 
-      <!-- PRÉSTAMO -->
       <div id="prestamoFields">
         <div class="row2">
           <div class="field">
@@ -476,7 +475,7 @@
   </div>
 </div>
 
-<!-- MODAL WHATSAPP CON PLANTILLAS -->
+<!-- MODAL WHATSAPP -->
 <div id="modalWa" class="modal-bg">
   <div class="modal" style="max-width:460px;">
     <div class="modal-top">
@@ -508,7 +507,7 @@
   </div>
 </div>
 
-<!-- MODAL ABONO + METODO/CONFIRMACION -->
+<!-- MODAL ABONO -->
 <div id="modalPay" class="modal-bg">
   <div class="modal" style="max-width:460px;">
     <div class="modal-top">
@@ -599,1139 +598,1153 @@
 <div id="toast" class="toast"></div>
 
 <script>
-window.addEventListener("error", function (e) {
-  var box = document.getElementById("jsErrorBox");
-  if (box) {
-    box.style.display = "block";
-    box.textContent = "Error de script: " + (e.message || "revisa la consola");
-  }
-});
-
-var STORAGE_KEY = "credicontrol_liscano_v4";
-var LEGACY_KEYS = ["credicontrol_liscano_v3", "credicontrol_liscano_v2", "credicontrol_liscano_v1"];
-var memStore = "";
-var appData = {
-  clients: [],
-  config: { cloudUrl: "", autoSync: false, lastSync: "", pin: "", graceDays: 14 }
-};
-var currentClientId = null;
-var finUnlocked = false;
-
-function showToast(msg) {
-  var el = document.getElementById("toast");
-  if (!el) return;
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(function () { el.style.display = "none"; }, 2600);
-}
-
-function todayIso() {
-  var d = new Date();
-  var m = String(d.getMonth() + 1).padStart(2, "0");
-  var day = String(d.getDate()).padStart(2, "0");
-  return d.getFullYear() + "-" + m + "-" + day;
-}
-
-function daysBetween(dateStr) {
-  if (!dateStr) return 999;
-  var parts = String(dateStr).split("-");
-  if (parts.length !== 3) return 999;
-  var d1 = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  if (isNaN(d1.getTime())) return 999;
-  var now = new Date();
-  var d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  var diff = Math.floor((d2.getTime() - d1.getTime()) / 86400000);
-  return diff < 0 ? 0 : diff;
-}
-
-function fmtMoney(n) {
-  var x = Number(n);
-  if (isNaN(x)) x = 0;
-  return "$" + x.toFixed(2);
-}
-
-function uid() {
-  return "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-}
-
-function normalizeClient(raw) {
-  if (!raw || typeof raw !== "object") return null;
-  var name = String(raw.name || raw.nombre || raw.cliente || "").trim();
-  if (!name) return null;
-  var cap = Number(raw.capital !== undefined ? raw.capital : (raw.monto !== undefined ? raw.monto : (raw.saldo || 0)));
-  if (isNaN(cap) || cap < 0) cap = 0;
-  var intDollar = Number(
-    raw.interestDollar !== undefined ? raw.interestDollar :
-    (raw.interesDollar !== undefined ? raw.interesDollar :
-    (raw.cuotaSemanal !== undefined ? raw.cuotaSemanal : 7))
-  );
-  if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
-
-  var opType = String(raw.opType || raw.tipo || "PRESTAMO").toUpperCase();
-  if (opType.indexOf("ART") !== -1) opType = "ARTEFACTO";
-  else opType = "PRESTAMO";
-
-  var pays = [];
-  var rawPays = Array.isArray(raw.payments) ? raw.payments : (Array.isArray(raw.abonos) ? raw.abonos : []);
-  for (var i = 0; i < rawPays.length; i++) {
-    var p = rawPays[i];
-    if (!p || typeof p !== "object") continue;
-    pays.push({
-      id: p.id || uid(),
-      mode: p.mode || "MIXTO",
-      method: p.method || p.metodo || "Divisas ($)",
-      ref: p.ref || p.referencia || "",
-      amount: Number(p.amount !== undefined ? p.amount : (p.monto || 0)) || 0,
-      interestApplied: Number(p.interestApplied !== undefined ? p.interestApplied : (p.interes || 0)) || 0,
-      capitalApplied: Number(p.capitalApplied !== undefined ? p.capitalApplied : (p.capital || 0)) || 0,
-      date: p.date || p.fecha || todayIso(),
-      note: p.note || p.nota || "",
-      edited: !!p.edited
-    });
-  }
-
-  return {
-    id: raw.id || uid(),
-    name: name,
-    phone: String(raw.phone || raw.telefono || "").trim(),
-    address: String(raw.address || raw.direccion || "").trim(),
-    opType: opType,
-    category: String(raw.category || raw.categoria || (opType === "ARTEFACTO" ? "Línea blanca: nevera, extractor" : "")),
-    model: String(raw.model || raw.modelo || "").trim(),
-    initialPayment: Number(raw.initialPayment !== undefined ? raw.initialPayment : (raw.inicial || 0)) || 0,
-    itemDesc: String(raw.itemDesc || raw.detalle || "").trim(),
-    capital: cap,
-    interestDollar: intDollar,
-    frequency: (String(raw.frequency || raw.frecuencia || "SEMANAL").toUpperCase().indexOf("QUIN") !== -1) ? "QUINCENAL" : "SEMANAL",
-    startDate: raw.startDate || raw.fechaInicio || todayIso(),
-    notes: String(raw.notes || raw.notas || "").trim(),
-    payments: pays
-  };
-}
-
-function loadStore() {
-  var raw = memStore;
-  try {
-    var ls = window.localStorage.getItem(STORAGE_KEY);
-    if (ls) raw = ls;
-    else {
-      for (var k = 0; k < LEGACY_KEYS.length; k++) {
-        var old = window.localStorage.getItem(LEGACY_KEYS[k]);
-        if (old) { raw = old; break; }
-      }
+(function () {
+  window.addEventListener("error", function (e) {
+    var box = document.getElementById("jsErrorBox");
+    if (box) {
+      box.style.display = "block";
+      box.textContent = "Error de script: " + (e.message || "revisa la consola");
     }
-  } catch (e) {}
-
-  if (!raw) return;
-  try {
-    var parsed = JSON.parse(raw);
-    var srcList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clients) ? parsed.clients : []);
-    var cleaned = [];
-    for (var i = 0; i < srcList.length; i++) {
-      var nc = normalizeClient(srcList[i]);
-      if (nc) cleaned.push(nc);
-    }
-    appData.clients = cleaned;
-    if (parsed && !Array.isArray(parsed) && parsed.config) {
-      appData.config.cloudUrl = parsed.config.cloudUrl || "";
-      appData.config.autoSync = !!parsed.config.autoSync;
-      appData.config.lastSync = parsed.config.lastSync || "";
-      appData.config.pin = parsed.config.pin || "";
-      appData.config.graceDays = Number(parsed.config.graceDays) > 0 ? Number(parsed.config.graceDays) : 14;
-    }
-  } catch (e) {}
-}
-
-function saveStore(autoPush) {
-  var txt = JSON.stringify(appData);
-  memStore = txt;
-  try { window.localStorage.setItem(STORAGE_KEY, txt); } catch (e) {}
-  updateCloudBadge();
-  updateMoraButton();
-  if (autoPush && appData.config.autoSync && appData.config.cloudUrl) syncCloud(true);
-}
-
-function goTab(name) {
-  var views = document.querySelectorAll(".view");
-  for (var i = 0; i < views.length; i++) views[i].style.display = "none";
-  var target = document.getElementById("view-" + name);
-  if (target) target.style.display = "block";
-  var btns = document.querySelectorAll(".tab-btn");
-  for (var j = 0; j < btns.length; j++) {
-    if (btns[j].getAttribute("data-tab") === name) btns[j].classList.add("active");
-    else btns[j].classList.remove("active");
-  }
-  if (name === "clientes") drawClients();
-  if (name === "finanzas") drawFinance();
-  if (name === "ajustes") drawSettings();
-}
-
-function getClient(id) {
-  for (var i = 0; i < appData.clients.length; i++) {
-    if (appData.clients[i].id === id) return appData.clients[i];
-  }
-  return null;
-}
-
-function formatItemSummary(c) {
-  if (c.opType === "ARTEFACTO") {
-    var cat = c.category || "Artefacto";
-    var mod = c.model ? " — " + c.model : "";
-    return cat + mod;
-  }
-  return c.itemDesc || "Préstamo / Microcrédito";
-}
-
-function calcClient(c) {
-  var capPaid = 0, intPaid = 0, streak = 0;
-  var lastPayDate = c.startDate || todayIso();
-  var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
-  pays.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
-
-  for (var i = 0; i < pays.length; i++) {
-    var p = pays[i];
-    var ca = Number(p.capitalApplied) || 0;
-    var ia = Number(p.interestApplied) || 0;
-    capPaid += ca;
-    intPaid += ia;
-    if (p.date) lastPayDate = p.date;
-    if (p.mode === "SOLO_INTERES" || (ca === 0 && ia > 0)) streak += 1;
-    else if (ca > 0) streak = 0;
-  }
-
-  var initial = Number(c.capital) || 0;
-  var initialDown = Number(c.initialPayment) || 0;
-  var remaining = initial - capPaid;
-  if (remaining < 0) remaining = 0;
-
-  var cycleInt = (c.interestDollar !== undefined && c.interestDollar !== null && c.interestDollar !== "")
-    ? (Number(c.interestDollar) || 0)
-    : 7;
-  if (remaining === 0) cycleInt = 0;
-
-  var isSoloInt = remaining > 0 && streak > 0;
-  var daysLate = daysBetween(lastPayDate);
-  var grace = Number(appData.config.graceDays) || 14;
-  var inMora = remaining > 0 && daysLate >= grace;
-  var over200 = initial > 200;
-
-  var unit = c.frequency === "QUINCENAL"
-    ? (streak === 1 ? "quincena" : "quincenas")
-    : (streak === 1 ? "semana" : "semanas");
-
-  return {
-    initial: initial,
-    initialDown: initialDown,
-    capPaid: capPaid,
-    intPaid: intPaid,
-    remaining: remaining,
-    cycleInt: cycleInt,
-    streak: streak,
-    isSoloInt: isSoloInt,
-    streakLabel: streak + " " + unit,
-    daysLate: daysLate,
-    inMora: inMora,
-    over200: over200
-  };
-}
-
-function getMoraCount() {
-  var cnt = 0;
-  for (var i = 0; i < appData.clients.length; i++) {
-    if (calcClient(appData.clients[i]).inMora) cnt += 1;
-  }
-  return cnt;
-}
-
-function updateMoraButton() {
-  var btn = document.getElementById("btnMoraNotify");
-  if (!btn) return;
-  var cnt = getMoraCount();
-  btn.textContent = cnt === 1 ? "1 en mora" : (cnt + " en mora");
-  if (cnt > 0) btn.classList.remove("zero");
-  else btn.classList.add("zero");
-}
-
-function applyQuickFilter(mode) {
-  goTab("clientes");
-  var typeSel = document.getElementById("typeSelect");
-  var stateSel = document.getElementById("stateSelect");
-
-  if (mode === "ARTEFACTO") {
-    typeSel.value = "ARTEFACTO";
-    stateSel.value = "ACTIVE";
-  } else if (mode === "PRESTAMO") {
-    typeSel.value = "PRESTAMO";
-    stateSel.value = "ACTIVE";
-  } else {
-    typeSel.value = "ALL";
-    stateSel.value = mode;
-  }
-
-  var pills = document.querySelectorAll(".pill-btn");
-  for (var i = 0; i < pills.length; i++) {
-    if (pills[i].getAttribute("data-quick") === mode) pills[i].classList.add("active");
-    else pills[i].classList.remove("active");
-  }
-  drawClients();
-}
-
-function drawClients() {
-  var grid = document.getElementById("clientGrid");
-  if (!grid) return;
-  var q = (document.getElementById("qInput").value || "").toLowerCase().trim();
-  var tFilter = document.getElementById("typeSelect").value;
-  var sFilter = document.getElementById("stateSelect").value;
-
-  var list = appData.clients.filter(function (c) {
-    var st = calcClient(c);
-    var summary = formatItemSummary(c).toLowerCase();
-    var addr = (c.address || "").toLowerCase();
-    var matchQ = !q ||
-      (c.name || "").toLowerCase().indexOf(q) !== -1 ||
-      (c.phone || "").toLowerCase().indexOf(q) !== -1 ||
-      addr.indexOf(q) !== -1 ||
-      summary.indexOf(q) !== -1;
-    var matchType = (tFilter === "ALL") || (c.opType === tFilter);
-    var matchState = true;
-    if (sFilter === "ACTIVE") matchState = st.remaining > 0;
-    else if (sFilter === "MORA") matchState = st.inMora;
-    else if (sFilter === "INTEREST_ONLY") matchState = st.isSoloInt;
-    else if (sFilter === "PAID") matchState = st.remaining === 0;
-    return matchQ && matchType && matchState;
   });
 
-  if (sFilter === "MORA") {
-    list.sort(function (a, b) {
-      return calcClient(b).daysLate - calcClient(a).daysLate;
-    });
-  }
-
-  grid.innerHTML = "";
-  if (list.length === 0) {
-    var empty = document.createElement("p");
-    empty.style.color = "#94a3b8";
-    empty.style.padding = "12px";
-    empty.style.gridColumn = "1/-1";
-    empty.textContent = "No hay clientes en este filtro.";
-    grid.appendChild(empty);
-    return;
-  }
-
-  for (var i = 0; i < list.length; i++) {
-    (function (c) {
-      var st = calcClient(c);
-      var isArt = c.opType === "ARTEFACTO";
-      var freqLbl = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
-      var card = document.createElement("div");
-      card.className = "item-card" + (isArt ? " artefacto" : "") + (st.inMora ? " mora" : "");
-      card.addEventListener("click", function () { openDetail(c.id); });
-
-      var top = document.createElement("div");
-      top.className = "card-top";
-      var nameSpan = document.createElement("span");
-      nameSpan.className = "card-name" + (st.isSoloInt ? " solo-int" : "");
-      nameSpan.textContent = c.name || "Sin nombre";
-      var tagSpan = document.createElement("span");
-      tagSpan.className = "tag" + (isArt ? " artefacto" : "");
-      tagSpan.textContent = isArt ? "Artefacto" : "Préstamo / Microcrédito";
-      top.appendChild(nameSpan);
-      top.appendChild(tagSpan);
-      card.appendChild(top);
-
-      var sub = document.createElement("div");
-      sub.className = "sub";
-      sub.textContent = isArt
-        ? formatItemSummary(c) + " · Inicial: " + fmtMoney(st.initialDown)
-        : formatItemSummary(c);
-      card.appendChild(sub);
-
-      if (c.address) {
-        var addrEl = document.createElement("div");
-        addrEl.className = "addr-line";
-        addrEl.textContent = c.address;
-        card.appendChild(addrEl);
-      }
-
-      if (st.inMora) {
-        var badge = document.createElement("span");
-        badge.className = "mora-badge";
-        badge.textContent = "En mora (" + st.daysLate + " días)";
-        card.appendChild(badge);
-      }
-
-      var pend = document.createElement("div");
-      pend.className = "pending";
-      pend.textContent = fmtMoney(st.remaining) + " ";
-      var pendSub = document.createElement("span");
-      pendSub.textContent = "pendiente";
-      pend.appendChild(pendSub);
-      card.appendChild(pend);
-
-      var foot = document.createElement("div");
-      foot.className = "foot";
-      var fLeft = document.createElement("span");
-      fLeft.textContent = "Interés " + freqLbl.toLowerCase() + ": " + fmtMoney(st.cycleInt);
-      var fRight = document.createElement("span");
-      fRight.textContent = st.remaining === 0 ? "Saldado" : freqLbl;
-      foot.appendChild(fLeft);
-      foot.appendChild(fRight);
-      card.appendChild(foot);
-
-      grid.appendChild(card);
-    })(list[i]);
-  }
-}
-
-function toggleTypeFields() {
-  var t = document.getElementById("recType").value;
-  var isArt = t === "ARTEFACTO";
-  document.getElementById("artefactoFields").style.display = isArt ? "block" : "none";
-  document.getElementById("prestamoFields").style.display = isArt ? "none" : "block";
-  checkOver200();
-}
-
-function checkOver200() {
-  var t = document.getElementById("recType").value;
-  var val = t === "ARTEFACTO"
-    ? (parseFloat(document.getElementById("recCapArt").value) || 0)
-    : (parseFloat(document.getElementById("recCap").value) || 0);
-  var box = document.getElementById("over200Advice");
-  if (box) box.style.display = val > 200 ? "block" : "none";
-}
-
-function openBox(id) { var el = document.getElementById(id); if (el) el.classList.add("open"); }
-function closeBox(id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); }
-
-function openRecordModal() {
-  document.getElementById("recModalTitle").textContent = "Nuevo registro";
-  document.getElementById("recId").value = "";
-  document.getElementById("recName").value = "";
-  document.getElementById("recPhone").value = "";
-  document.getElementById("recAddress").value = "";
-  document.getElementById("recType").value = "PRESTAMO";
-  document.getElementById("recFreq").value = "SEMANAL";
-  document.getElementById("recCategory").value = "Línea blanca: nevera, extractor";
-  document.getElementById("recModel").value = "";
-  document.getElementById("recInitArt").value = "0";
-  document.getElementById("recCapArt").value = "";
-  document.getElementById("recDesc").value = "";
-  document.getElementById("recCap").value = "";
-  document.getElementById("recIntDollar").value = "7";
-  document.getElementById("recDate").value = todayIso();
-  document.getElementById("recNotes").value = "";
-  toggleTypeFields();
-  openBox("modalRecord");
-}
-
-function editCurrentClient() {
-  var c = getClient(currentClientId);
-  if (!c) return;
-  closeBox("modalDetail");
-  document.getElementById("recModalTitle").textContent = "Editar registro";
-  document.getElementById("recId").value = c.id;
-  document.getElementById("recName").value = c.name || "";
-  document.getElementById("recPhone").value = c.phone || "";
-  document.getElementById("recAddress").value = c.address || "";
-  document.getElementById("recType").value = c.opType || "PRESTAMO";
-  document.getElementById("recFreq").value = c.frequency || "SEMANAL";
-  document.getElementById("recCategory").value = c.category || "Línea blanca: nevera, extractor";
-  document.getElementById("recModel").value = c.model || "";
-  document.getElementById("recInitArt").value = c.initialPayment !== undefined ? c.initialPayment : 0;
-  document.getElementById("recCapArt").value = c.opType === "ARTEFACTO" ? (c.capital || 0) : "";
-  document.getElementById("recDesc").value = c.itemDesc || "";
-  document.getElementById("recCap").value = c.opType !== "ARTEFACTO" ? (c.capital || 0) : "";
-  document.getElementById("recIntDollar").value = (c.interestDollar !== undefined && c.interestDollar !== null) ? c.interestDollar : 7;
-  document.getElementById("recDate").value = c.startDate || todayIso();
-  document.getElementById("recNotes").value = c.notes || "";
-  toggleTypeFields();
-  openBox("modalRecord");
-}
-
-function saveRecord(ev) {
-  ev.preventDefault();
-  var id = document.getElementById("recId").value;
-  var opType = document.getElementById("recType").value;
-  var isArt = opType === "ARTEFACTO";
-
-  var capital = isArt
-    ? (parseFloat(document.getElementById("recCapArt").value) || 0)
-    : (parseFloat(document.getElementById("recCap").value) || 0);
-
-  var initialPayment = isArt ? (parseFloat(document.getElementById("recInitArt").value) || 0) : 0;
-  if (initialPayment < 0) initialPayment = 0;
-
-  var intDollar = parseFloat(document.getElementById("recIntDollar").value);
-  if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
-
-  var payload = {
-    name: document.getElementById("recName").value.trim(),
-    phone: document.getElementById("recPhone").value.trim(),
-    address: document.getElementById("recAddress").value.trim(),
-    opType: opType,
-    category: isArt ? document.getElementById("recCategory").value : "",
-    model: isArt ? document.getElementById("recModel").value.trim() : "",
-    initialPayment: initialPayment,
-    itemDesc: !isArt ? document.getElementById("recDesc").value.trim() : "",
-    capital: capital,
-    interestDollar: intDollar,
-    frequency: document.getElementById("recFreq").value,
-    startDate: document.getElementById("recDate").value || todayIso(),
-    notes: document.getElementById("recNotes").value.trim()
+  var STORAGE_KEY = "credicontrol_liscano_v4";
+  var LEGACY_KEYS = ["credicontrol_liscano_v3", "credicontrol_liscano_v2", "credicontrol_liscano_v1"];
+  var memStore = "";
+  var appData = {
+    clients: [],
+    config: { cloudUrl: "", autoSync: false, lastSync: "", pin: "", graceDays: 14 }
   };
+  var currentClientId = null;
+  var finUnlocked = false;
+  var eventsBound = false;
 
-  if (!payload.name || payload.capital <= 0) {
-    showToast("Completa el nombre y un monto mayor a 0");
-    return;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function () { el.style.display = "none"; }, 2600);
   }
 
-  if (id) {
-    var ex = getClient(id);
-    if (ex) {
-      ex.name = payload.name;
-      ex.phone = payload.phone;
-      ex.address = payload.address;
-      ex.opType = payload.opType;
-      ex.category = payload.category;
-      ex.model = payload.model;
-      ex.initialPayment = payload.initialPayment;
-      ex.itemDesc = payload.itemDesc;
-      ex.capital = payload.capital;
-      ex.interestDollar = payload.interestDollar;
-      ex.frequency = payload.frequency;
-      ex.startDate = payload.startDate;
-      ex.notes = payload.notes;
-    }
-  } else {
-    appData.clients.unshift({
-      id: uid(),
-      name: payload.name,
-      phone: payload.phone,
-      address: payload.address,
-      opType: payload.opType,
-      category: payload.category,
-      model: payload.model,
-      initialPayment: payload.initialPayment,
-      itemDesc: payload.itemDesc,
-      capital: payload.capital,
-      interestDollar: payload.interestDollar,
-      frequency: payload.frequency,
-      startDate: payload.startDate,
-      notes: payload.notes,
-      payments: []
-    });
+  function todayIso() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
   }
 
-  saveStore(true);
-  closeBox("modalRecord");
-  drawClients();
-  if (finUnlocked) drawFinance();
-  showToast("Registro guardado");
-}
-
-function deleteCurrentClient() {
-  if (!currentClientId) return;
-  if (!confirm("¿Eliminar este cliente?")) return;
-  appData.clients = appData.clients.filter(function (x) { return x.id !== currentClientId; });
-  currentClientId = null;
-  saveStore(true);
-  closeBox("modalDetail");
-  drawClients();
-  if (finUnlocked) drawFinance();
-  showToast("Registro eliminado");
-}
-
-function openDetail(id) {
-  var c = getClient(id);
-  if (!c) return;
-  currentClientId = id;
-  var st = calcClient(c);
-  var isArt = c.opType === "ARTEFACTO";
-
-  document.getElementById("detName").textContent = c.name;
-  document.getElementById("detInfo").textContent =
-    (isArt ? "Artefacto (" + formatItemSummary(c) + ")" : "Préstamo / Microcrédito") +
-    " · " + (c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal") +
-    (c.phone ? " · " + c.phone : "");
-
-  var addrEl = document.getElementById("detAddr");
-  addrEl.textContent = c.address ? "Dirección: " + c.address : "";
-  addrEl.style.display = c.address ? "block" : "none";
-
-  var mAlert = document.getElementById("detMoraAlert");
-  if (st.inMora) {
-    mAlert.style.display = "block";
-    mAlert.textContent = "Cliente en mora: lleva " + st.daysLate + " días sin abonos.";
-  } else mAlert.style.display = "none";
-
-  var sAlert = document.getElementById("detSoloIntAlert");
-  if (st.isSoloInt) {
-    sAlert.style.display = "block";
-    sAlert.textContent = "Lleva " + st.streakLabel + " abonando solo interés.";
-  } else sAlert.style.display = "none";
-
-  document.getElementById("detOver200Advice").style.display = st.over200 ? "block" : "none";
-
-  document.getElementById("lblInitBox").textContent = isArt ? "Monto inicial / Inicial ($)" : "Monto / Capital";
-  document.getElementById("detInit").textContent = isArt
-    ? fmtMoney(st.initial) + " (Inic: " + fmtMoney(st.initialDown) + ")"
-    : fmtMoney(st.initial);
-  document.getElementById("detRem").textContent = fmtMoney(st.remaining);
-  document.getElementById("detCycle").textContent = fmtMoney(st.cycleInt);
-
-  var tot = st.capPaid + st.intPaid;
-  var bCap = tot > 0 ? (st.capPaid / tot) * 100 : 0;
-  var bInt = tot > 0 ? (st.intPaid / tot) * 100 : 0;
-  var cPct = st.initial > 0 ? Math.min(100, (st.capPaid / st.initial) * 100) : 0;
-
-  document.getElementById("barCap").style.width = bCap.toFixed(1) + "%";
-  document.getElementById("barInt").style.width = bInt.toFixed(1) + "%";
-  document.getElementById("txtCapPaid").textContent = "Abonado a saldo: " + fmtMoney(st.capPaid) + " (" + cPct.toFixed(0) + "%)";
-  document.getElementById("txtIntPaid").textContent = "Intereses pagados: " + fmtMoney(st.intPaid);
-
-  if (tot === 0) document.getElementById("txtSummary").textContent = "Sin abonos registrados todavía.";
-  else if (st.remaining === 0) document.getElementById("txtSummary").textContent = "Cuenta saldada con " + fmtMoney(st.intPaid) + " en intereses pagados.";
-  else document.getElementById("txtSummary").textContent = "Saldo abonado: " + fmtMoney(st.capPaid) + " (" + cPct.toFixed(0) + "%) · Intereses pagados: " + fmtMoney(st.intPaid) + ".";
-
-  var hist = document.getElementById("payHistory");
-  hist.innerHTML = "";
-  var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
-  pays.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-
-  if (pays.length === 0) {
-    var noPay = document.createElement("p");
-    noPay.style.fontSize = "0.82rem";
-    noPay.style.color = "#94a3b8";
-    noPay.textContent = "No hay abonos.";
-    hist.appendChild(noPay);
-  } else {
-    for (var i = 0; i < pays.length; i++) {
-      (function (p) {
-        var mTxt = p.mode === "SOLO_INTERES" ? "Solo interés" : (p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
-        var methodTxt = p.method || "Divisas ($)";
-        var refTxt = p.ref ? " · Ref: " + p.ref : "";
-        var row = document.createElement("div");
-        row.className = "pay-row";
-        var left = document.createElement("div");
-        var strong = document.createElement("strong");
-        strong.textContent = fmtMoney(p.amount) + " · " + mTxt + " (" + methodTxt + ")" + (p.edited ? " [Editado]" : "");
-        var sub = document.createElement("div");
-        sub.style.fontSize = "0.76rem";
-        sub.style.color = "#94a3b8";
-        sub.textContent = (p.date || "") + refTxt + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + p.note : "");
-        left.appendChild(strong);
-        left.appendChild(sub);
-
-        var editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "btn-sm";
-        editBtn.textContent = "Editar";
-        editBtn.addEventListener("click", function () { openPayModal(c.id, p.id); });
-
-        row.appendChild(left);
-        row.appendChild(editBtn);
-        hist.appendChild(row);
-      })(pays[i]);
-    }
-  }
-
-  openBox("modalDetail");
-}
-
-function buildWaTemplate(c, st, tplKey) {
-  var freqTxt = c.frequency === "QUINCENAL" ? "quincenal" : "semanal";
-  var itemTxt = formatItemSummary(c);
-  var key = tplKey;
-  if (key === "AUTO") {
-    if (st.remaining === 0) key = "SALDADO";
-    else if (st.inMora) key = "MORA";
-    else if (st.isSoloInt) key = "SOLO_INTERES";
-    else key = "ACTIVO";
-  }
-
-  if (key === "MORA") {
-    return "Hola " + c.name + ", te escribimos de CrediControl LISCANO. Notamos un retraso de " + st.daysLate +
-      " días en tu registro de " + itemTxt + ". Saldo pendiente: " + fmtMoney(st.remaining) +
-      " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ". ¿Coordinamos tu abono hoy?";
-  }
-  if (key === "SOLO_INTERES") {
-    return "Hola " + c.name + ", saludo de CrediControl LISCANO. Llevas " + st.streakLabel +
-      " cubriendo solo interés (" + fmtMoney(st.cycleInt) + " " + freqTxt + ") sobre " + itemTxt +
-      ". Saldo pendiente: " + fmtMoney(st.remaining) + ". Si deseas hacer un abono a capital, avísanos.";
-  }
-  if (key === "SALDADO") {
-    return "Hola " + c.name + ", te confirmamos de CrediControl LISCANO que tu registro de " + itemTxt +
-      " se encuentra saldado. ¡Gracias por tu cumplimiento!";
-  }
-  return "Hola " + c.name + ", recordatorio de CrediControl LISCANO sobre tu registro de " + itemTxt +
-    ". Saldo pendiente: " + fmtMoney(st.remaining) + " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ".";
-}
-
-function openWhatsAppModal() {
-  var c = getClient(currentClientId);
-  if (!c) return;
-  var st = calcClient(c);
-  document.getElementById("waPhoneInput").value = c.phone || "";
-  document.getElementById("waTemplateSelect").value = "AUTO";
-  document.getElementById("waMsgInput").value = buildWaTemplate(c, st, "AUTO");
-  openBox("modalWa");
-}
-
-function onWaTemplateChange() {
-  var c = getClient(currentClientId);
-  if (!c) return;
-  var st = calcClient(c);
-  var sel = document.getElementById("waTemplateSelect").value;
-  document.getElementById("waMsgInput").value = buildWaTemplate(c, st, sel);
-}
-
-function sendWhatsAppNow() {
-  var rawPhone = (document.getElementById("waPhoneInput").value || "").replace(/\D/g, "");
-  var msg = document.getElementById("waMsgInput").value || "";
-  if (!rawPhone) {
-    showToast("Ingresa un número de teléfono");
-    return;
-  }
-  if (rawPhone.length === 11 && rawPhone.charAt(0) === "0") {
-    rawPhone = "58" + rawPhone.slice(1);
-  }
-  var url = "https://wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
-  window.open(url, "_blank", "noopener");
-  closeBox("modalWa");
-}
-
-function getMaxCapitalAvailable(c, editingPayId) {
-  var initial = Number(c.capital) || 0;
-  var paidOthers = 0;
-  var pays = Array.isArray(c.payments) ? c.payments : [];
-  for (var i = 0; i < pays.length; i++) {
-    if (editingPayId && pays[i].id === editingPayId) continue;
-    paidOthers += (Number(pays[i].capitalApplied) || 0);
-  }
-  var maxCap = initial - paidOthers;
-  return maxCap < 0 ? 0 : maxCap;
-}
-
-function openPayModal(cid, pid) {
-  var c = getClient(cid);
-  if (!c) return;
-  var st = calcClient(c);
-  document.getElementById("payForm").style.display = "block";
-  document.getElementById("recBox").style.display = "none";
-  document.getElementById("payCid").value = cid;
-  document.getElementById("payPid").value = pid || "";
-
-  var maxCap = getMaxCapitalAvailable(c, pid);
-  var warn = document.getElementById("payLimitWarning");
-  warn.style.display = "block";
-  warn.textContent = "Saldo máximo disponible para abonar a capital: " + fmtMoney(maxCap);
-
-  if (pid && Array.isArray(c.payments)) {
-    var found = null;
-    for (var i = 0; i < c.payments.length; i++) {
-      if (c.payments[i].id === pid) { found = c.payments[i]; break; }
-    }
-    if (found) {
-      document.getElementById("payModalTitle").textContent = "Editar abono";
-      document.getElementById("payMode").value = found.mode || "MIXTO";
-      document.getElementById("payMethod").value = found.method || "Divisas ($)";
-      document.getElementById("payAmt").value = found.amount || 0;
-      document.getElementById("payDt").value = found.date || todayIso();
-      document.getElementById("payInt").value = found.interestApplied || 0;
-      document.getElementById("payRef").value = found.ref || "";
-      document.getElementById("payNote").value = found.note || "";
-      togglePayInt();
-      openBox("modalPay");
-      return;
-    }
-  }
-
-  document.getElementById("payModalTitle").textContent = "Registrar abono";
-  document.getElementById("payMode").value = "MIXTO";
-  document.getElementById("payMethod").value = "Divisas ($)";
-  document.getElementById("payAmt").value = "";
-  document.getElementById("payDt").value = todayIso();
-  document.getElementById("payInt").value = st.cycleInt.toFixed(2);
-  document.getElementById("payRef").value = "";
-  document.getElementById("payNote").value = "";
-  togglePayInt();
-  openBox("modalPay");
-}
-
-function togglePayInt() {
-  var m = document.getElementById("payMode").value;
-  document.getElementById("payIntBox").style.display = m === "MIXTO" ? "block" : "none";
-}
-
-function savePay(ev) {
-  ev.preventDefault();
-  var c = getClient(document.getElementById("payCid").value);
-  if (!c) return;
-  var pid = document.getElementById("payPid").value;
-  var mode = document.getElementById("payMode").value;
-  var method = document.getElementById("payMethod").value;
-  var amt = parseFloat(document.getElementById("payAmt").value) || 0;
-  var dt = document.getElementById("payDt").value || todayIso();
-  var ref = document.getElementById("payRef").value.trim();
-  var note = document.getElementById("payNote").value.trim();
-  var iApp = 0, cApp = 0;
-
-  if (mode === "SOLO_INTERES") {
-    iApp = amt;
-    cApp = 0;
-  } else if (mode === "SOLO_CAPITAL") {
-    iApp = 0;
-    cApp = amt;
-  } else {
-    var reqI = parseFloat(document.getElementById("payInt").value) || 0;
-    if (reqI < 0) reqI = 0;
-    if (reqI > amt) reqI = amt;
-    iApp = reqI;
-    cApp = amt - reqI;
-  }
-
-  var maxCap = getMaxCapitalAvailable(c, pid);
-  if (cApp > maxCap + 0.0001) {
-    showToast("El abono a capital (" + fmtMoney(cApp) + ") supera el saldo pendiente (" + fmtMoney(maxCap) + ")");
-    return;
-  }
-  if (cApp > maxCap) cApp = maxCap;
-
-  if (!Array.isArray(c.payments)) c.payments = [];
-  if (pid) {
-    for (var i = 0; i < c.payments.length; i++) {
-      if (c.payments[i].id === pid) {
-        c.payments[i].mode = mode;
-        c.payments[i].method = method;
-        c.payments[i].ref = ref;
-        c.payments[i].amount = amt;
-        c.payments[i].interestApplied = iApp;
-        c.payments[i].capitalApplied = cApp;
-        c.payments[i].date = dt;
-        c.payments[i].note = note;
-        c.payments[i].edited = true;
-        break;
-      }
-    }
-  } else {
-    c.payments.push({
-      id: uid(),
-      mode: mode,
-      method: method,
-      ref: ref,
-      amount: amt,
-      interestApplied: iApp,
-      capitalApplied: cApp,
-      date: dt,
-      note: note,
-      edited: false
-    });
-  }
-
-  saveStore(true);
-  drawClients();
-  if (finUnlocked) drawFinance();
-
-  var stAfter = calcClient(c);
-  document.getElementById("rcName").textContent = c.name;
-  document.getElementById("rcDate").textContent = dt;
-  document.getElementById("rcMethod").textContent = method;
-  document.getElementById("rcRef").textContent = ref || "Sin referencia";
-  document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
-  document.getElementById("rcInt").textContent = fmtMoney(iApp);
-  document.getElementById("rcCap").textContent = fmtMoney(cApp);
-  document.getElementById("rcRem").textContent = fmtMoney(stAfter.remaining);
-
-  document.getElementById("payForm").style.display = "none";
-  document.getElementById("recBox").style.display = "block";
-}
-
-function copyReceipt() {
-  var txt = [
-    "RECIBO - CrediControl LISCANO",
-    "Cliente: " + document.getElementById("rcName").textContent,
-    "Fecha: " + document.getElementById("rcDate").textContent,
-    "Método: " + document.getElementById("rcMethod").textContent,
-    "Confirmación / Ref: " + document.getElementById("rcRef").textContent,
-    "Aplicación: " + document.getElementById("rcMode").textContent,
-    "Interés ($): " + document.getElementById("rcInt").textContent,
-    "Capital descontado ($): " + document.getElementById("rcCap").textContent,
-    "Saldo restante ($): " + document.getElementById("rcRem").textContent
-  ].join("
-");
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).catch(function () {});
-  }
-  showToast("Recibo copiado");
-}
-
-function doneReceipt() {
-  closeBox("modalPay");
-  closeBox("modalDetail");
-  goTab("clientes");
-}
-
-function drawFinance() {
-  var hasPin = !!(appData.config.pin && appData.config.pin.length > 0);
-  if (!hasPin || finUnlocked) {
-    document.getElementById("pinCard").style.display = "none";
-    document.getElementById("finCard").style.display = "block";
-    renderFinanceNumbers();
-  } else {
-    document.getElementById("pinCard").style.display = "block";
-    document.getElementById("finCard").style.display = "none";
-    document.getElementById("pinField").value = "";
-    document.getElementById("pinMsg").style.display = "none";
-  }
-}
-
-function checkPin() {
-  var val = document.getElementById("pinField").value.trim();
-  if (val === appData.config.pin) { finUnlocked = true; drawFinance(); }
-  else document.getElementById("pinMsg").style.display = "block";
-}
-
-function lockPin() { finUnlocked = false; drawFinance(); }
-
-function renderFinanceNumbers() {
-  var activeCap = 0, earnedInt = 0, recCap = 0, initCap = 0, moraCount = 0, soloCount = 0;
-  for (var i = 0; i < appData.clients.length; i++) {
-    var st = calcClient(appData.clients[i]);
-    activeCap += st.remaining;
-    earnedInt += st.intPaid;
-    recCap += st.capPaid;
-    initCap += st.initial;
-    if (st.inMora) moraCount += 1;
-    if (st.isSoloInt) soloCount += 1;
-  }
-  document.getElementById("finKpis").innerHTML =
-    "<div class='kpi'><small>Saldo activo ($)</small><strong>" + fmtMoney(activeCap) + "</strong></div>" +
-    "<div class='kpi'><small>Intereses cobrados ($)</small><strong>" + fmtMoney(earnedInt) + "</strong></div>" +
-    "<div class='kpi'><small>Capital recuperado ($)</small><strong>" + fmtMoney(recCap) + "</strong></div>" +
-    "<div class='kpi'><small>Monto inicial total ($)</small><strong>" + fmtMoney(initCap) + "</strong></div>";
-  document.getElementById("finExtra").textContent = "Morosos: " + moraCount + " · Solo interés: " + soloCount;
-}
-
-function drawSettings() {
-  document.getElementById("graceDays").value = appData.config.graceDays || 14;
-  document.getElementById("cloudUrlField").value = appData.config.cloudUrl || "";
-  document.getElementById("autoSyncField").checked = !!appData.config.autoSync;
-  document.getElementById("pinStatusText").textContent = appData.config.pin ? "PIN configurado." : "Sin PIN configurado.";
-  updateCloudBadge();
-}
-
-function saveGrace() {
-  var d = parseInt(document.getElementById("graceDays").value, 10);
-  if (!d || d < 1) d = 14;
-  appData.config.graceDays = d;
-  saveStore(true);
-  drawClients();
-  showToast("Días de mora guardados");
-}
-
-function updateCloudBadge() {
-  var lbl = document.getElementById("cloudStatusLabel");
-  var note = document.getElementById("cloudNote");
-  var dot = document.getElementById("cloudDot");
-  if (!appData.config.cloudUrl) {
-    lbl.textContent = "No sincronizado con la nube";
-    if (dot) dot.classList.remove("ok");
-    if (note) note.textContent = "No sincronizado con la nube.";
-    return;
-  }
-  if (appData.config.lastSync) {
-    var msg = "Último respaldo en la nube: " + appData.config.lastSync;
-    lbl.textContent = msg;
-    if (dot) dot.classList.add("ok");
-    if (note) note.textContent = msg;
-  } else {
-    lbl.textContent = "No sincronizado con la nube";
-    if (dot) dot.classList.remove("ok");
-    if (note) note.textContent = "URL guardada. Aún no se ha sincronizado.";
-  }
-}
-
-function saveCloud() {
-  appData.config.cloudUrl = document.getElementById("cloudUrlField").value.trim();
-  appData.config.autoSync = document.getElementById("autoSyncField").checked;
-  saveStore(false);
-  showToast("Configuración de nube guardada");
-}
-
-function syncCloud(silent) {
-  var u = (appData.config.cloudUrl || "").trim();
-  if (!u) { if (!silent) showToast("Pon primero la URL de la nube"); return; }
-  fetch(u, {
-    method: "POST", mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ app: "CrediControl LISCANO", date: new Date().toISOString(), clients: appData.clients })
-  }).then(function () {
+  function daysBetween(dateStr) {
+    if (!dateStr) return 999;
+    var parts = String(dateStr).split("-");
+    if (parts.length !== 3) return 999;
+    var d1 = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    if (isNaN(d1.getTime())) return 999;
     var now = new Date();
-    appData.config.lastSync = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    saveStore(false);
-    if (!silent) showToast("Respaldo enviado a la nube");
-  }).catch(function () {
-    if (!silent) showToast("Error al sincronizar");
-  });
-}
-
-function setPin() {
-  var p = document.getElementById("newPinField").value.trim();
-  if (p.length < 4) { showToast("El PIN debe tener al menos 4 caracteres"); return; }
-  appData.config.pin = p;
-  finUnlocked = false;
-  document.getElementById("newPinField").value = "";
-  saveStore(true);
-  drawSettings();
-  showToast("PIN guardado");
-}
-
-function clearPin() {
-  appData.config.pin = "";
-  finUnlocked = true;
-  saveStore(true);
-  drawSettings();
-  showToast("PIN eliminado");
-}
-
-function exportJson() {
-  var blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement("a");
-  a.href = url;
-  a.download = "credicontrol-liscano-" + todayIso() + ".json";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  showToast("JSON exportado");
-}
-
-function setImportStatus(msg) {
-  var el = document.getElementById("importStatusMsg");
-  if (el) el.textContent = msg;
-  showToast(msg);
-}
-
-function importJson(ev) {
-  var f = ev.target.files && ev.target.files[0];
-  if (!f) {
-    setImportStatus("No se seleccionó ningún archivo.");
-    return;
+    var d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diff = Math.floor((d2.getTime() - d1.getTime()) / 86400000);
+    return diff < 0 ? 0 : diff;
   }
-  var r = new FileReader();
-  r.onload = function (e) {
+
+  function fmtMoney(n) {
+    var x = Number(n);
+    if (isNaN(x)) x = 0;
+    return "$" + x.toFixed(2);
+  }
+
+  function uid() {
+    return "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+  }
+
+  function normalizeClient(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    var name = String(raw.name || raw.nombre || raw.cliente || "").trim();
+    if (!name) return null;
+    var cap = Number(raw.capital !== undefined ? raw.capital : (raw.monto !== undefined ? raw.monto : (raw.saldo || 0)));
+    if (isNaN(cap) || cap < 0) cap = 0;
+    var intDollar = Number(
+      raw.interestDollar !== undefined ? raw.interestDollar :
+      (raw.interesDollar !== undefined ? raw.interesDollar :
+      (raw.cuotaSemanal !== undefined ? raw.cuotaSemanal : 7))
+    );
+    if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
+
+    var opType = String(raw.opType || raw.tipo || "PRESTAMO").toUpperCase();
+    if (opType.indexOf("ART") !== -1) opType = "ARTEFACTO";
+    else opType = "PRESTAMO";
+
+    var pays = [];
+    var rawPays = Array.isArray(raw.payments) ? raw.payments : (Array.isArray(raw.abonos) ? raw.abonos : []);
+    for (var i = 0; i < rawPays.length; i++) {
+      var p = rawPays[i];
+      if (!p || typeof p !== "object") continue;
+      pays.push({
+        id: p.id || uid(),
+        mode: p.mode || "MIXTO",
+        method: p.method || p.metodo || "Divisas ($)",
+        ref: p.ref || p.referencia || "",
+        amount: Number(p.amount !== undefined ? p.amount : (p.monto || 0)) || 0,
+        interestApplied: Number(p.interestApplied !== undefined ? p.interestApplied : (p.interes || 0)) || 0,
+        capitalApplied: Number(p.capitalApplied !== undefined ? p.capitalApplied : (p.capital || 0)) || 0,
+        date: p.date || p.fecha || todayIso(),
+        note: p.note || p.nota || "",
+        edited: !!p.edited
+      });
+    }
+
+    return {
+      id: raw.id || uid(),
+      name: name,
+      phone: String(raw.phone || raw.telefono || "").trim(),
+      address: String(raw.address || raw.direccion || "").trim(),
+      opType: opType,
+      category: String(raw.category || raw.categoria || (opType === "ARTEFACTO" ? "Línea blanca: nevera, extractor" : "")),
+      model: String(raw.model || raw.modelo || "").trim(),
+      initialPayment: Number(raw.initialPayment !== undefined ? raw.initialPayment : (raw.inicial || 0)) || 0,
+      itemDesc: String(raw.itemDesc || raw.detalle || "").trim(),
+      capital: cap,
+      interestDollar: intDollar,
+      frequency: (String(raw.frequency || raw.frecuencia || "SEMANAL").toUpperCase().indexOf("QUIN") !== -1) ? "QUINCENAL" : "SEMANAL",
+      startDate: raw.startDate || raw.fechaInicio || todayIso(),
+      notes: String(raw.notes || raw.notas || "").trim(),
+      payments: pays
+    };
+  }
+
+  function loadStore() {
+    var raw = memStore;
     try {
-      var txt = String(e.target.result || "").trim();
-      if (!txt) {
-        setImportStatus("El archivo está vacío.");
-        return;
+      var ls = window.localStorage.getItem(STORAGE_KEY);
+      if (ls) raw = ls;
+      else {
+        for (var k = 0; k < LEGACY_KEYS.length; k++) {
+          var old = window.localStorage.getItem(LEGACY_KEYS[k]);
+          if (old) { raw = old; break; }
+        }
       }
-      var parsed = JSON.parse(txt);
-      var rawList = Array.isArray(parsed)
-        ? parsed
-        : (parsed && Array.isArray(parsed.clients) ? parsed.clients : (parsed && Array.isArray(parsed.clientes) ? parsed.clientes : null));
+    } catch (e) {}
 
-      if (!rawList) {
-        setImportStatus("Formato JSON no reconocido (falta lista de clientes).");
-        return;
+    if (!raw) return;
+    try {
+      var parsed = JSON.parse(raw);
+      var srcList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clients) ? parsed.clients : []);
+      var cleaned = [];
+      for (var i = 0; i < srcList.length; i++) {
+        var nc = normalizeClient(srcList[i]);
+        if (nc) cleaned.push(nc);
       }
-
-      var importedClients = [];
-      for (var i = 0; i < rawList.length; i++) {
-        var nc = normalizeClient(rawList[i]);
-        if (nc) importedClients.push(nc);
-      }
-
-      appData.clients = importedClients;
+      appData.clients = cleaned;
       if (parsed && !Array.isArray(parsed) && parsed.config) {
-        appData.config.cloudUrl = parsed.config.cloudUrl || appData.config.cloudUrl;
+        appData.config.cloudUrl = parsed.config.cloudUrl || "";
         appData.config.autoSync = !!parsed.config.autoSync;
-        appData.config.lastSync = parsed.config.lastSync || appData.config.lastSync;
+        appData.config.lastSync = parsed.config.lastSync || "";
         appData.config.pin = parsed.config.pin || "";
         appData.config.graceDays = Number(parsed.config.graceDays) > 0 ? Number(parsed.config.graceDays) : 14;
       }
+    } catch (e) {}
+  }
 
-      saveStore(true);
-      drawClients();
-      drawSettings();
-      setImportStatus("Respaldo importado: " + importedClients.length + " cliente(s).");
-    } catch (err) {
-      setImportStatus("Error al leer JSON: archivo dañado o formato inválido.");
+  function saveStore(autoPush) {
+    var txt = JSON.stringify(appData);
+    memStore = txt;
+    try { window.localStorage.setItem(STORAGE_KEY, txt); } catch (e) {}
+    updateCloudBadge();
+    updateMoraButton();
+    if (autoPush && appData.config.autoSync && appData.config.cloudUrl) syncCloud(true);
+  }
+
+  function goTab(name) {
+    var views = document.querySelectorAll(".view");
+    for (var i = 0; i < views.length; i++) views[i].style.display = "none";
+    var target = document.getElementById("view-" + name);
+    if (target) target.style.display = "block";
+    var btns = document.querySelectorAll(".tab-btn");
+    for (var j = 0; j < btns.length; j++) {
+      if (btns[j].getAttribute("data-tab") === name) btns[j].classList.add("active");
+      else btns[j].classList.remove("active");
     }
-  };
-  r.onerror = function () {
-    setImportStatus("No se pudo leer el archivo seleccionado.");
-  };
-  r.readAsText(f);
-  ev.target.value = "";
-}
-
-function bindEvents() {
-  var tabBtns = document.querySelectorAll(".tab-btn");
-  for (var i = 0; i < tabBtns.length; i++) {
-    (function (b) { b.addEventListener("click", function () { goTab(b.getAttribute("data-tab")); }); })(tabBtns[i]);
+    if (name === "clientes") drawClients();
+    if (name === "finanzas") drawFinance();
+    if (name === "ajustes") drawSettings();
   }
 
-  var quickBtns = document.querySelectorAll(".pill-btn");
-  for (var q = 0; q < quickBtns.length; q++) {
-    (function (qb) {
-      qb.addEventListener("click", function () {
-        applyQuickFilter(qb.getAttribute("data-quick"));
+  function getClient(id) {
+    for (var i = 0; i < appData.clients.length; i++) {
+      if (appData.clients[i].id === id) return appData.clients[i];
+    }
+    return null;
+  }
+
+  function formatItemSummary(c) {
+    if (c.opType === "ARTEFACTO") {
+      var cat = c.category || "Artefacto";
+      var mod = c.model ? " — " + c.model : "";
+      return cat + mod;
+    }
+    return c.itemDesc || "Préstamo / Microcrédito";
+  }
+
+  function calcClient(c) {
+    var capPaid = 0, intPaid = 0, streak = 0;
+    var lastPayDate = c.startDate || todayIso();
+    var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
+    pays.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+
+    for (var i = 0; i < pays.length; i++) {
+      var p = pays[i];
+      var ca = Number(p.capitalApplied) || 0;
+      var ia = Number(p.interestApplied) || 0;
+      capPaid += ca;
+      intPaid += ia;
+      if (p.date) lastPayDate = p.date;
+      if (p.mode === "SOLO_INTERES" || (ca === 0 && ia > 0)) streak += 1;
+      else if (ca > 0) streak = 0;
+    }
+
+    var initial = Number(c.capital) || 0;
+    var initialDown = Number(c.initialPayment) || 0;
+    var remaining = initial - capPaid;
+    if (remaining < 0) remaining = 0;
+
+    var cycleInt = (c.interestDollar !== undefined && c.interestDollar !== null && c.interestDollar !== "")
+      ? (Number(c.interestDollar) || 0)
+      : 7;
+    if (remaining === 0) cycleInt = 0;
+
+    var isSoloInt = remaining > 0 && streak > 0;
+    var daysLate = daysBetween(lastPayDate);
+    var grace = Number(appData.config.graceDays) || 14;
+    var inMora = remaining > 0 && daysLate >= grace;
+    var over200 = initial > 200;
+
+    var unit = c.frequency === "QUINCENAL"
+      ? (streak === 1 ? "quincena" : "quincenas")
+      : (streak === 1 ? "semana" : "semanas");
+
+    return {
+      initial: initial,
+      initialDown: initialDown,
+      capPaid: capPaid,
+      intPaid: intPaid,
+      remaining: remaining,
+      cycleInt: cycleInt,
+      streak: streak,
+      isSoloInt: isSoloInt,
+      streakLabel: streak + " " + unit,
+      daysLate: daysLate,
+      inMora: inMora,
+      over200: over200
+    };
+  }
+
+  function getMoraCount() {
+    var cnt = 0;
+    for (var i = 0; i < appData.clients.length; i++) {
+      if (calcClient(appData.clients[i]).inMora) cnt += 1;
+    }
+    return cnt;
+  }
+
+  function updateMoraButton() {
+    var btn = document.getElementById("btnMoraNotify");
+    if (!btn) return;
+    var cnt = getMoraCount();
+    btn.textContent = cnt === 1 ? "1 en mora" : (cnt + " en mora");
+    if (cnt > 0) btn.classList.remove("zero");
+    else btn.classList.add("zero");
+  }
+
+  function applyQuickFilter(mode) {
+    goTab("clientes");
+    var typeSel = document.getElementById("typeSelect");
+    var stateSel = document.getElementById("stateSelect");
+
+    if (mode === "ARTEFACTO") {
+      typeSel.value = "ARTEFACTO";
+      stateSel.value = "ACTIVE";
+    } else if (mode === "PRESTAMO") {
+      typeSel.value = "PRESTAMO";
+      stateSel.value = "ACTIVE";
+    } else {
+      typeSel.value = "ALL";
+      stateSel.value = mode;
+    }
+
+    var pills = document.querySelectorAll(".pill-btn");
+    for (var i = 0; i < pills.length; i++) {
+      if (pills[i].getAttribute("data-quick") === mode) pills[i].classList.add("active");
+      else pills[i].classList.remove("active");
+    }
+    drawClients();
+  }
+
+  function drawClients() {
+    var grid = document.getElementById("clientGrid");
+    if (!grid) return;
+    var q = (document.getElementById("qInput").value || "").toLowerCase().trim();
+    var tFilter = document.getElementById("typeSelect").value;
+    var sFilter = document.getElementById("stateSelect").value;
+
+    var list = appData.clients.filter(function (c) {
+      var st = calcClient(c);
+      var summary = formatItemSummary(c).toLowerCase();
+      var addr = (c.address || "").toLowerCase();
+      var matchQ = !q ||
+        (c.name || "").toLowerCase().indexOf(q) !== -1 ||
+        (c.phone || "").toLowerCase().indexOf(q) !== -1 ||
+        addr.indexOf(q) !== -1 ||
+        summary.indexOf(q) !== -1;
+      var matchType = (tFilter === "ALL") || (c.opType === tFilter);
+      var matchState = true;
+      if (sFilter === "ACTIVE") matchState = st.remaining > 0;
+      else if (sFilter === "MORA") matchState = st.inMora;
+      else if (sFilter === "INTEREST_ONLY") matchState = st.isSoloInt;
+      else if (sFilter === "PAID") matchState = st.remaining === 0;
+      return matchQ && matchType && matchState;
+    });
+
+    if (sFilter === "MORA") {
+      list.sort(function (a, b) {
+        return calcClient(b).daysLate - calcClient(a).daysLate;
       });
-    })(quickBtns[q]);
+    }
+
+    grid.innerHTML = "";
+    if (list.length === 0) {
+      var empty = document.createElement("p");
+      empty.style.color = "#94a3b8";
+      empty.style.padding = "12px";
+      empty.style.gridColumn = "1/-1";
+      empty.textContent = "No hay clientes en este filtro.";
+      grid.appendChild(empty);
+      return;
+    }
+
+    for (var i = 0; i < list.length; i++) {
+      (function (c) {
+        var st = calcClient(c);
+        var isArt = c.opType === "ARTEFACTO";
+        var freqLbl = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
+        var card = document.createElement("div");
+        card.className = "item-card" + (isArt ? " artefacto" : "") + (st.inMora ? " mora" : "");
+        card.addEventListener("click", function () { openDetail(c.id); });
+
+        var top = document.createElement("div");
+        top.className = "card-top";
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "card-name" + (st.isSoloInt ? " solo-int" : "");
+        nameSpan.textContent = c.name || "Sin nombre";
+        var tagSpan = document.createElement("span");
+        tagSpan.className = "tag" + (isArt ? " artefacto" : "");
+        tagSpan.textContent = isArt ? "Artefacto" : "Préstamo / Microcrédito";
+        top.appendChild(nameSpan);
+        top.appendChild(tagSpan);
+        card.appendChild(top);
+
+        var sub = document.createElement("div");
+        sub.className = "sub";
+        sub.textContent = isArt
+          ? formatItemSummary(c) + " · Inicial: " + fmtMoney(st.initialDown)
+          : formatItemSummary(c);
+        card.appendChild(sub);
+
+        if (c.address) {
+          var addrEl = document.createElement("div");
+          addrEl.className = "addr-line";
+          addrEl.textContent = c.address;
+          card.appendChild(addrEl);
+        }
+
+        if (st.inMora) {
+          var badge = document.createElement("span");
+          badge.className = "mora-badge";
+          badge.textContent = "En mora (" + st.daysLate + " días)";
+          card.appendChild(badge);
+        }
+
+        var pend = document.createElement("div");
+        pend.className = "pending";
+        pend.textContent = fmtMoney(st.remaining) + " ";
+        var pendSub = document.createElement("span");
+        pendSub.textContent = "pendiente";
+        pend.appendChild(pendSub);
+        card.appendChild(pend);
+
+        var foot = document.createElement("div");
+        foot.className = "foot";
+        var fLeft = document.createElement("span");
+        fLeft.textContent = "Interés " + freqLbl.toLowerCase() + ": " + fmtMoney(st.cycleInt);
+        var fRight = document.createElement("span");
+        fRight.textContent = st.remaining === 0 ? "Saldado" : freqLbl;
+        foot.appendChild(fLeft);
+        foot.appendChild(fRight);
+        card.appendChild(foot);
+
+        grid.appendChild(card);
+      })(list[i]);
+    }
   }
 
-  document.getElementById("btnMoraNotify").addEventListener("click", function () {
-    applyQuickFilter("MORA");
-  });
-
-  var closeBtns = document.querySelectorAll("[data-close]");
-  for (var j = 0; j < closeBtns.length; j++) {
-    (function (cb) { cb.addEventListener("click", function () { closeBox(cb.getAttribute("data-close")); }); })(closeBtns[j]);
+  function toggleTypeFields() {
+    var t = document.getElementById("recType").value;
+    var isArt = t === "ARTEFACTO";
+    document.getElementById("artefactoFields").style.display = isArt ? "block" : "none";
+    document.getElementById("prestamoFields").style.display = isArt ? "none" : "block";
+    checkOver200();
   }
 
-  document.getElementById("qInput").addEventListener("input", drawClients);
-  document.getElementById("typeSelect").addEventListener("change", drawClients);
-  document.getElementById("stateSelect").addEventListener("change", drawClients);
-  document.getElementById("btnNewRecord").addEventListener("click", openRecordModal);
-  document.getElementById("recType").addEventListener("change", toggleTypeFields);
-  document.getElementById("recCapArt").addEventListener("input", checkOver200);
-  document.getElementById("recCap").addEventListener("input", checkOver200);
-  document.getElementById("recordForm").addEventListener("submit", saveRecord);
+  function checkOver200() {
+    var t = document.getElementById("recType").value;
+    var val = t === "ARTEFACTO"
+      ? (parseFloat(document.getElementById("recCapArt").value) || 0)
+      : (parseFloat(document.getElementById("recCap").value) || 0);
+    var box = document.getElementById("over200Advice");
+    if (box) box.style.display = val > 200 ? "block" : "none";
+  }
 
-  document.getElementById("btnAddPayment").addEventListener("click", function () { openPayModal(currentClientId, null); });
-  document.getElementById("btnWhatsApp").addEventListener("click", openWhatsAppModal);
-  document.getElementById("waTemplateSelect").addEventListener("change", onWaTemplateChange);
-  document.getElementById("btnSendWaNow").addEventListener("click", sendWhatsAppNow);
-  document.getElementById("btnEditClient").addEventListener("click", editCurrentClient);
-  document.getElementById("btnDeleteClient").addEventListener("click", deleteCurrentClient);
+  function openBox(id) { var el = document.getElementById(id); if (el) el.classList.add("open"); }
+  function closeBox(id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); }
 
-  document.getElementById("payMode").addEventListener("change", togglePayInt);
-  document.getElementById("payForm").addEventListener("submit", savePay);
-  document.getElementById("btnCopyReceipt").addEventListener("click", copyReceipt);
-  document.getElementById("btnDoneReceipt").addEventListener("click", doneReceipt);
+  function openRecordModal() {
+    document.getElementById("recModalTitle").textContent = "Nuevo registro";
+    document.getElementById("recId").value = "";
+    document.getElementById("recName").value = "";
+    document.getElementById("recPhone").value = "";
+    document.getElementById("recAddress").value = "";
+    document.getElementById("recType").value = "PRESTAMO";
+    document.getElementById("recFreq").value = "SEMANAL";
+    document.getElementById("recCategory").value = "Línea blanca: nevera, extractor";
+    document.getElementById("recModel").value = "";
+    document.getElementById("recInitArt").value = "0";
+    document.getElementById("recCapArt").value = "";
+    document.getElementById("recDesc").value = "";
+    document.getElementById("recCap").value = "";
+    document.getElementById("recIntDollar").value = "7";
+    document.getElementById("recDate").value = todayIso();
+    document.getElementById("recNotes").value = "";
+    toggleTypeFields();
+    openBox("modalRecord");
+  }
 
-  document.getElementById("btnUnlockPin").addEventListener("click", checkPin);
-  document.getElementById("btnLockPin").addEventListener("click", lockPin);
+  function editCurrentClient() {
+    var c = getClient(currentClientId);
+    if (!c) return;
+    closeBox("modalDetail");
+    document.getElementById("recModalTitle").textContent = "Editar registro";
+    document.getElementById("recId").value = c.id;
+    document.getElementById("recName").value = c.name || "";
+    document.getElementById("recPhone").value = c.phone || "";
+    document.getElementById("recAddress").value = c.address || "";
+    document.getElementById("recType").value = c.opType || "PRESTAMO";
+    document.getElementById("recFreq").value = c.frequency || "SEMANAL";
+    document.getElementById("recCategory").value = c.category || "Línea blanca: nevera, extractor";
+    document.getElementById("recModel").value = c.model || "";
+    document.getElementById("recInitArt").value = c.initialPayment !== undefined ? c.initialPayment : 0;
+    document.getElementById("recCapArt").value = c.opType === "ARTEFACTO" ? (c.capital || 0) : "";
+    document.getElementById("recDesc").value = c.itemDesc || "";
+    document.getElementById("recCap").value = c.opType !== "ARTEFACTO" ? (c.capital || 0) : "";
+    document.getElementById("recIntDollar").value = (c.interestDollar !== undefined && c.interestDollar !== null) ? c.interestDollar : 7;
+    document.getElementById("recDate").value = c.startDate || todayIso();
+    document.getElementById("recNotes").value = c.notes || "";
+    toggleTypeFields();
+    openBox("modalRecord");
+  }
 
-  document.getElementById("btnSaveGrace").addEventListener("click", saveGrace);
-  document.getElementById("btnSaveCloud").addEventListener("click", saveCloud);
-  document.getElementById("btnSyncCloud").addEventListener("click", function () { syncCloud(false); });
-  document.getElementById("btnSetPin").addEventListener("click", setPin);
-  document.getElementById("btnClearPin").addEventListener("click", clearPin);
-  document.getElementById("btnExportJson").addEventListener("click", exportJson);
-  document.getElementById("btnImportTrigger").addEventListener("click", function () { document.getElementById("importFile").click(); });
-  document.getElementById("importFile").addEventListener("change", importJson);
-}
+  function saveRecord(ev) {
+    ev.preventDefault();
+    var id = document.getElementById("recId").value;
+    var opType = document.getElementById("recType").value;
+    var isArt = opType === "ARTEFACTO";
 
-loadStore();
-bindEvents();
-updateCloudBadge();
-updateMoraButton();
-drawClients();
+    var capital = isArt
+      ? (parseFloat(document.getElementById("recCapArt").value) || 0)
+      : (parseFloat(document.getElementById("recCap").value) || 0);
+
+    var initialPayment = isArt ? (parseFloat(document.getElementById("recInitArt").value) || 0) : 0;
+    if (initialPayment < 0) initialPayment = 0;
+
+    var intDollar = parseFloat(document.getElementById("recIntDollar").value);
+    if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
+
+    var payload = {
+      name: document.getElementById("recName").value.trim(),
+      phone: document.getElementById("recPhone").value.trim(),
+      address: document.getElementById("recAddress").value.trim(),
+      opType: opType,
+      category: isArt ? document.getElementById("recCategory").value : "",
+      model: isArt ? document.getElementById("recModel").value.trim() : "",
+      initialPayment: initialPayment,
+      itemDesc: !isArt ? document.getElementById("recDesc").value.trim() : "",
+      capital: capital,
+      interestDollar: intDollar,
+      frequency: document.getElementById("recFreq").value,
+      startDate: document.getElementById("recDate").value || todayIso(),
+      notes: document.getElementById("recNotes").value.trim()
+    };
+
+    if (!payload.name || payload.capital <= 0) {
+      showToast("Completa el nombre y un monto mayor a 0");
+      return;
+    }
+
+    if (id) {
+      var ex = getClient(id);
+      if (ex) {
+        ex.name = payload.name;
+        ex.phone = payload.phone;
+        ex.address = payload.address;
+        ex.opType = payload.opType;
+        ex.category = payload.category;
+        ex.model = payload.model;
+        ex.initialPayment = payload.initialPayment;
+        ex.itemDesc = payload.itemDesc;
+        ex.capital = payload.capital;
+        ex.interestDollar = payload.interestDollar;
+        ex.frequency = payload.frequency;
+        ex.startDate = payload.startDate;
+        ex.notes = payload.notes;
+      }
+    } else {
+      appData.clients.unshift({
+        id: uid(),
+        name: payload.name,
+        phone: payload.phone,
+        address: payload.address,
+        opType: payload.opType,
+        category: payload.category,
+        model: payload.model,
+        initialPayment: payload.initialPayment,
+        itemDesc: payload.itemDesc,
+        capital: payload.capital,
+        interestDollar: payload.interestDollar,
+        frequency: payload.frequency,
+        startDate: payload.startDate,
+        notes: payload.notes,
+        payments: []
+      });
+    }
+
+    saveStore(true);
+    closeBox("modalRecord");
+    drawClients();
+    if (finUnlocked) drawFinance();
+    showToast("Registro guardado");
+  }
+
+  function deleteCurrentClient() {
+    if (!currentClientId) return;
+    if (!confirm("¿Eliminar este cliente?")) return;
+    appData.clients = appData.clients.filter(function (x) { return x.id !== currentClientId; });
+    currentClientId = null;
+    saveStore(true);
+    closeBox("modalDetail");
+    drawClients();
+    if (finUnlocked) drawFinance();
+    showToast("Registro eliminado");
+  }
+
+  function openDetail(id) {
+    var c = getClient(id);
+    if (!c) return;
+    currentClientId = id;
+    var st = calcClient(c);
+    var isArt = c.opType === "ARTEFACTO";
+
+    document.getElementById("detName").textContent = c.name;
+    document.getElementById("detInfo").textContent =
+      (isArt ? "Artefacto (" + formatItemSummary(c) + ")" : "Préstamo / Microcrédito") +
+      " · " + (c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal") +
+      (c.phone ? " · " + c.phone : "");
+
+    var addrEl = document.getElementById("detAddr");
+    addrEl.textContent = c.address ? "Dirección: " + c.address : "";
+    addrEl.style.display = c.address ? "block" : "none";
+
+    var mAlert = document.getElementById("detMoraAlert");
+    if (st.inMora) {
+      mAlert.style.display = "block";
+      mAlert.textContent = "Cliente en mora: lleva " + st.daysLate + " días sin abonos.";
+    } else mAlert.style.display = "none";
+
+    var sAlert = document.getElementById("detSoloIntAlert");
+    if (st.isSoloInt) {
+      sAlert.style.display = "block";
+      sAlert.textContent = "Lleva " + st.streakLabel + " abonando solo interés.";
+    } else sAlert.style.display = "none";
+
+    document.getElementById("detOver200Advice").style.display = st.over200 ? "block" : "none";
+
+    document.getElementById("lblInitBox").textContent = isArt ? "Monto inicial / Inicial ($)" : "Monto / Capital";
+    document.getElementById("detInit").textContent = isArt
+      ? fmtMoney(st.initial) + " (Inic: " + fmtMoney(st.initialDown) + ")"
+      : fmtMoney(st.initial);
+    document.getElementById("detRem").textContent = fmtMoney(st.remaining);
+    document.getElementById("detCycle").textContent = fmtMoney(st.cycleInt);
+
+    var tot = st.capPaid + st.intPaid;
+    var bCap = tot > 0 ? (st.capPaid / tot) * 100 : 0;
+    var bInt = tot > 0 ? (st.intPaid / tot) * 100 : 0;
+    var cPct = st.initial > 0 ? Math.min(100, (st.capPaid / st.initial) * 100) : 0;
+
+    document.getElementById("barCap").style.width = bCap.toFixed(1) + "%";
+    document.getElementById("barInt").style.width = bInt.toFixed(1) + "%";
+    document.getElementById("txtCapPaid").textContent = "Abonado a saldo: " + fmtMoney(st.capPaid) + " (" + cPct.toFixed(0) + "%)";
+    document.getElementById("txtIntPaid").textContent = "Intereses pagados: " + fmtMoney(st.intPaid);
+
+    if (tot === 0) document.getElementById("txtSummary").textContent = "Sin abonos registrados todavía.";
+    else if (st.remaining === 0) document.getElementById("txtSummary").textContent = "Cuenta saldada con " + fmtMoney(st.intPaid) + " en intereses pagados.";
+    else document.getElementById("txtSummary").textContent = "Saldo abonado: " + fmtMoney(st.capPaid) + " (" + cPct.toFixed(0) + "%) · Intereses pagados: " + fmtMoney(st.intPaid) + ".";
+
+    var hist = document.getElementById("payHistory");
+    hist.innerHTML = "";
+    var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
+    pays.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+
+    if (pays.length === 0) {
+      var noPay = document.createElement("p");
+      noPay.style.fontSize = "0.82rem";
+      noPay.style.color = "#94a3b8";
+      noPay.textContent = "No hay abonos.";
+      hist.appendChild(noPay);
+    } else {
+      for (var i = 0; i < pays.length; i++) {
+        (function (p) {
+          var mTxt = p.mode === "SOLO_INTERES" ? "Solo interés" : (p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+          var methodTxt = p.method || "Divisas ($)";
+          var refTxt = p.ref ? " · Ref: " + p.ref : "";
+          var row = document.createElement("div");
+          row.className = "pay-row";
+          var left = document.createElement("div");
+          var strong = document.createElement("strong");
+          strong.textContent = fmtMoney(p.amount) + " · " + mTxt + " (" + methodTxt + ")" + (p.edited ? " [Editado]" : "");
+          var sub = document.createElement("div");
+          sub.style.fontSize = "0.76rem";
+          sub.style.color = "#94a3b8";
+          sub.textContent = (p.date || "") + refTxt + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + p.note : "");
+          left.appendChild(strong);
+          left.appendChild(sub);
+
+          var editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-sm";
+          editBtn.textContent = "Editar";
+          editBtn.addEventListener("click", function () { openPayModal(c.id, p.id); });
+
+          row.appendChild(left);
+          row.appendChild(editBtn);
+          hist.appendChild(row);
+        })(pays[i]);
+      }
+    }
+
+    openBox("modalDetail");
+  }
+
+  function buildWaTemplate(c, st, tplKey) {
+    var freqTxt = c.frequency === "QUINCENAL" ? "quincenal" : "semanal";
+    var itemTxt = formatItemSummary(c);
+    var key = tplKey;
+    if (key === "AUTO") {
+      if (st.remaining === 0) key = "SALDADO";
+      else if (st.inMora) key = "MORA";
+      else if (st.isSoloInt) key = "SOLO_INTERES";
+      else key = "ACTIVO";
+    }
+
+    if (key === "MORA") {
+      return "Hola " + c.name + ", te escribimos de CrediControl LISCANO. Notamos un retraso de " + st.daysLate +
+        " días en tu registro de " + itemTxt + ". Saldo pendiente: " + fmtMoney(st.remaining) +
+        " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ". ¿Coordinamos tu abono hoy?";
+    }
+    if (key === "SOLO_INTERES") {
+      return "Hola " + c.name + ", saludo de CrediControl LISCANO. Llevas " + st.streakLabel +
+        " cubriendo solo interés (" + fmtMoney(st.cycleInt) + " " + freqTxt + ") sobre " + itemTxt +
+        ". Saldo pendiente: " + fmtMoney(st.remaining) + ". Si deseas hacer un abono a capital, avísanos.";
+    }
+    if (key === "SALDADO") {
+      return "Hola " + c.name + ", te confirmamos de CrediControl LISCANO que tu registro de " + itemTxt +
+        " se encuentra saldado. ¡Gracias por tu cumplimiento!";
+    }
+    return "Hola " + c.name + ", recordatorio de CrediControl LISCANO sobre tu registro de " + itemTxt +
+      ". Saldo pendiente: " + fmtMoney(st.remaining) + " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ".";
+  }
+
+  function openWhatsAppModal() {
+    var c = getClient(currentClientId);
+    if (!c) return;
+    var st = calcClient(c);
+    document.getElementById("waPhoneInput").value = c.phone || "";
+    document.getElementById("waTemplateSelect").value = "AUTO";
+    document.getElementById("waMsgInput").value = buildWaTemplate(c, st, "AUTO");
+    openBox("modalWa");
+  }
+
+  function onWaTemplateChange() {
+    var c = getClient(currentClientId);
+    if (!c) return;
+    var st = calcClient(c);
+    var sel = document.getElementById("waTemplateSelect").value;
+    document.getElementById("waMsgInput").value = buildWaTemplate(c, st, sel);
+  }
+
+  function sendWhatsAppNow() {
+    var rawPhone = (document.getElementById("waPhoneInput").value || "").replace(/\D/g, "");
+    var msg = document.getElementById("waMsgInput").value || "";
+    if (!rawPhone) {
+      showToast("Ingresa un número de teléfono");
+      return;
+    }
+    if (rawPhone.length === 11 && rawPhone.charAt(0) === "0") {
+      rawPhone = "58" + rawPhone.slice(1);
+    }
+    var url = "https://wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
+    window.open(url, "_blank", "noopener");
+    closeBox("modalWa");
+  }
+
+  function getMaxCapitalAvailable(c, editingPayId) {
+    var initial = Number(c.capital) || 0;
+    var paidOthers = 0;
+    var pays = Array.isArray(c.payments) ? c.payments : [];
+    for (var i = 0; i < pays.length; i++) {
+      if (editingPayId && pays[i].id === editingPayId) continue;
+      paidOthers += (Number(pays[i].capitalApplied) || 0);
+    }
+    var maxCap = initial - paidOthers;
+    return maxCap < 0 ? 0 : maxCap;
+  }
+
+  function openPayModal(cid, pid) {
+    var c = getClient(cid);
+    if (!c) return;
+    var st = calcClient(c);
+    document.getElementById("payForm").style.display = "block";
+    document.getElementById("recBox").style.display = "none";
+    document.getElementById("payCid").value = cid;
+    document.getElementById("payPid").value = pid || "";
+
+    var maxCap = getMaxCapitalAvailable(c, pid);
+    var warn = document.getElementById("payLimitWarning");
+    warn.style.display = "block";
+    warn.textContent = "Saldo máximo disponible para abonar a capital: " + fmtMoney(maxCap);
+
+    if (pid && Array.isArray(c.payments)) {
+      var found = null;
+      for (var i = 0; i < c.payments.length; i++) {
+        if (c.payments[i].id === pid) { found = c.payments[i]; break; }
+      }
+      if (found) {
+        document.getElementById("payModalTitle").textContent = "Editar abono";
+        document.getElementById("payMode").value = found.mode || "MIXTO";
+        document.getElementById("payMethod").value = found.method || "Divisas ($)";
+        document.getElementById("payAmt").value = found.amount || 0;
+        document.getElementById("payDt").value = found.date || todayIso();
+        document.getElementById("payInt").value = found.interestApplied || 0;
+        document.getElementById("payRef").value = found.ref || "";
+        document.getElementById("payNote").value = found.note || "";
+        togglePayInt();
+        openBox("modalPay");
+        return;
+      }
+    }
+
+    document.getElementById("payModalTitle").textContent = "Registrar abono";
+    document.getElementById("payMode").value = "MIXTO";
+    document.getElementById("payMethod").value = "Divisas ($)";
+    document.getElementById("payAmt").value = "";
+    document.getElementById("payDt").value = todayIso();
+    document.getElementById("payInt").value = st.cycleInt.toFixed(2);
+    document.getElementById("payRef").value = "";
+    document.getElementById("payNote").value = "";
+    togglePayInt();
+    openBox("modalPay");
+  }
+
+  function togglePayInt() {
+    var m = document.getElementById("payMode").value;
+    document.getElementById("payIntBox").style.display = m === "MIXTO" ? "block" : "none";
+  }
+
+  function savePay(ev) {
+    ev.preventDefault();
+    var c = getClient(document.getElementById("payCid").value);
+    if (!c) return;
+    var pid = document.getElementById("payPid").value;
+    var mode = document.getElementById("payMode").value;
+    var method = document.getElementById("payMethod").value;
+    var amt = parseFloat(document.getElementById("payAmt").value) || 0;
+    var dt = document.getElementById("payDt").value || todayIso();
+    var ref = document.getElementById("payRef").value.trim();
+    var note = document.getElementById("payNote").value.trim();
+    var iApp = 0, cApp = 0;
+
+    if (mode === "SOLO_INTERES") {
+      iApp = amt;
+      cApp = 0;
+    } else if (mode === "SOLO_CAPITAL") {
+      iApp = 0;
+      cApp = amt;
+    } else {
+      var reqI = parseFloat(document.getElementById("payInt").value) || 0;
+      if (reqI < 0) reqI = 0;
+      if (reqI > amt) reqI = amt;
+      iApp = reqI;
+      cApp = amt - reqI;
+    }
+
+    var maxCap = getMaxCapitalAvailable(c, pid);
+    if (cApp > maxCap + 0.0001) {
+      showToast("El abono a capital (" + fmtMoney(cApp) + ") supera el saldo pendiente (" + fmtMoney(maxCap) + ")");
+      return;
+    }
+    if (cApp > maxCap) cApp = maxCap;
+
+    if (!Array.isArray(c.payments)) c.payments = [];
+    if (pid) {
+      for (var i = 0; i < c.payments.length; i++) {
+        if (c.payments[i].id === pid) {
+          c.payments[i].mode = mode;
+          c.payments[i].method = method;
+          c.payments[i].ref = ref;
+          c.payments[i].amount = amt;
+          c.payments[i].interestApplied = iApp;
+          c.payments[i].capitalApplied = cApp;
+          c.payments[i].date = dt;
+          c.payments[i].note = note;
+          c.payments[i].edited = true;
+          break;
+        }
+      }
+    } else {
+      c.payments.push({
+        id: uid(),
+        mode: mode,
+        method: method,
+        ref: ref,
+        amount: amt,
+        interestApplied: iApp,
+        capitalApplied: cApp,
+        date: dt,
+        note: note,
+        edited: false
+      });
+    }
+
+    saveStore(true);
+    drawClients();
+    if (finUnlocked) drawFinance();
+
+    var stAfter = calcClient(c);
+    document.getElementById("rcName").textContent = c.name;
+    document.getElementById("rcDate").textContent = dt;
+    document.getElementById("rcMethod").textContent = method;
+    document.getElementById("rcRef").textContent = ref || "Sin referencia";
+    document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+    document.getElementById("rcInt").textContent = fmtMoney(iApp);
+    document.getElementById("rcCap").textContent = fmtMoney(cApp);
+    document.getElementById("rcRem").textContent = fmtMoney(stAfter.remaining);
+
+    document.getElementById("payForm").style.display = "none";
+    document.getElementById("recBox").style.display = "block";
+  }
+
+  function copyReceipt() {
+    var txt = [
+      "RECIBO - CrediControl LISCANO",
+      "Cliente: " + document.getElementById("rcName").textContent,
+      "Fecha: " + document.getElementById("rcDate").textContent,
+      "Método: " + document.getElementById("rcMethod").textContent,
+      "Confirmación / Ref: " + document.getElementById("rcRef").textContent,
+      "Aplicación: " + document.getElementById("rcMode").textContent,
+      "Interés ($): " + document.getElementById("rcInt").textContent,
+      "Capital descontado ($): " + document.getElementById("rcCap").textContent,
+      "Saldo restante ($): " + document.getElementById("rcRem").textContent
+    ].join("
+");
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).catch(function () {});
+    }
+    showToast("Recibo copiado");
+  }
+
+  function doneReceipt() {
+    closeBox("modalPay");
+    closeBox("modalDetail");
+    goTab("clientes");
+  }
+
+  function drawFinance() {
+    var hasPin = !!(appData.config.pin && appData.config.pin.length > 0);
+    if (!hasPin || finUnlocked) {
+      document.getElementById("pinCard").style.display = "none";
+      document.getElementById("finCard").style.display = "block";
+      renderFinanceNumbers();
+    } else {
+      document.getElementById("pinCard").style.display = "block";
+      document.getElementById("finCard").style.display = "none";
+      document.getElementById("pinField").value = "";
+      document.getElementById("pinMsg").style.display = "none";
+    }
+  }
+
+  function checkPin() {
+    var val = document.getElementById("pinField").value.trim();
+    if (val === appData.config.pin) { finUnlocked = true; drawFinance(); }
+    else document.getElementById("pinMsg").style.display = "block";
+  }
+
+  function lockPin() { finUnlocked = false; drawFinance(); }
+
+  function renderFinanceNumbers() {
+    var activeCap = 0, earnedInt = 0, recCap = 0, initCap = 0, moraCount = 0, soloCount = 0;
+    for (var i = 0; i < appData.clients.length; i++) {
+      var st = calcClient(appData.clients[i]);
+      activeCap += st.remaining;
+      earnedInt += st.intPaid;
+      recCap += st.capPaid;
+      initCap += st.initial;
+      if (st.inMora) moraCount += 1;
+      if (st.isSoloInt) soloCount += 1;
+    }
+    document.getElementById("finKpis").innerHTML =
+      "<div class='kpi'><small>Saldo activo ($)</small><strong>" + fmtMoney(activeCap) + "</strong></div>" +
+      "<div class='kpi'><small>Intereses cobrados ($)</small><strong>" + fmtMoney(earnedInt) + "</strong></div>" +
+      "<div class='kpi'><small>Capital recuperado ($)</small><strong>" + fmtMoney(recCap) + "</strong></div>" +
+      "<div class='kpi'><small>Monto inicial total ($)</small><strong>" + fmtMoney(initCap) + "</strong></div>";
+    document.getElementById("finExtra").textContent = "Morosos: " + moraCount + " · Solo interés: " + soloCount;
+  }
+
+  function drawSettings() {
+    document.getElementById("graceDays").value = appData.config.graceDays || 14;
+    document.getElementById("cloudUrlField").value = appData.config.cloudUrl || "";
+    document.getElementById("autoSyncField").checked = !!appData.config.autoSync;
+    document.getElementById("pinStatusText").textContent = appData.config.pin ? "PIN configurado." : "Sin PIN configurado.";
+    updateCloudBadge();
+  }
+
+  function saveGrace() {
+    var d = parseInt(document.getElementById("graceDays").value, 10);
+    if (!d || d < 1) d = 14;
+    appData.config.graceDays = d;
+    saveStore(true);
+    drawClients();
+    showToast("Días de mora guardados");
+  }
+
+  function updateCloudBadge() {
+    var lbl = document.getElementById("cloudStatusLabel");
+    var note = document.getElementById("cloudNote");
+    var dot = document.getElementById("cloudDot");
+    if (!appData.config.cloudUrl) {
+      lbl.textContent = "No sincronizado con la nube";
+      if (dot) dot.classList.remove("ok");
+      if (note) note.textContent = "No sincronizado con la nube.";
+      return;
+    }
+    if (appData.config.lastSync) {
+      var msg = "Último respaldo en la nube: " + appData.config.lastSync;
+      lbl.textContent = msg;
+      if (dot) dot.classList.add("ok");
+      if (note) note.textContent = msg;
+    } else {
+      lbl.textContent = "No sincronizado con la nube";
+      if (dot) dot.classList.remove("ok");
+      if (note) note.textContent = "URL guardada. Aún no se ha sincronizado.";
+    }
+  }
+
+  function saveCloud() {
+    appData.config.cloudUrl = document.getElementById("cloudUrlField").value.trim();
+    appData.config.autoSync = document.getElementById("autoSyncField").checked;
+    saveStore(false);
+    showToast("Configuración de nube guardada");
+  }
+
+  function syncCloud(silent) {
+    var u = (appData.config.cloudUrl || "").trim();
+    if (!u) { if (!silent) showToast("Pon primero la URL de la nube"); return; }
+    fetch(u, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ app: "CrediControl LISCANO", date: new Date().toISOString(), clients: appData.clients })
+    }).then(function () {
+      var now = new Date();
+      appData.config.lastSync = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      saveStore(false);
+      if (!silent) showToast("Respaldo enviado a la nube");
+    }).catch(function () {
+      if (!silent) showToast("Error al sincronizar");
+    });
+  }
+
+  function setPin() {
+    var p = document.getElementById("newPinField").value.trim();
+    if (p.length < 4) { showToast("El PIN debe tener al menos 4 caracteres"); return; }
+    appData.config.pin = p;
+    finUnlocked = false;
+    document.getElementById("newPinField").value = "";
+    saveStore(true);
+    drawSettings();
+    showToast("PIN guardado");
+  }
+
+  function clearPin() {
+    appData.config.pin = "";
+    finUnlocked = true;
+    saveStore(true);
+    drawSettings();
+    showToast("PIN eliminado");
+  }
+
+  function exportJson() {
+    var blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "credicontrol-liscano-" + todayIso() + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("JSON exportado");
+  }
+
+  function setImportStatus(msg) {
+    var el = document.getElementById("importStatusMsg");
+    if (el) el.textContent = msg;
+    showToast(msg);
+  }
+
+  function importJson(ev) {
+    var f = ev.target.files && ev.target.files[0];
+    if (!f) {
+      setImportStatus("No se seleccionó ningún archivo.");
+      return;
+    }
+    var r = new FileReader();
+    r.onload = function (e) {
+      try {
+        var txt = String(e.target.result || "").trim();
+        if (!txt) {
+          setImportStatus("El archivo está vacío.");
+          return;
+        }
+        var parsed = JSON.parse(txt);
+        var rawList = Array.isArray(parsed)
+          ? parsed
+          : (parsed && Array.isArray(parsed.clients) ? parsed.clients : (parsed && Array.isArray(parsed.clientes) ? parsed.clientes : null));
+
+        if (!rawList) {
+          setImportStatus("Formato JSON no reconocido (falta lista de clientes).");
+          return;
+        }
+
+        var importedClients = [];
+        for (var i = 0; i < rawList.length; i++) {
+          var nc = normalizeClient(rawList[i]);
+          if (nc) importedClients.push(nc);
+        }
+
+        appData.clients = importedClients;
+        if (parsed && !Array.isArray(parsed) && parsed.config) {
+          appData.config.cloudUrl = parsed.config.cloudUrl || appData.config.cloudUrl;
+          appData.config.autoSync = !!parsed.config.autoSync;
+          appData.config.lastSync = parsed.config.lastSync || appData.config.lastSync;
+          appData.config.pin = parsed.config.pin || "";
+          appData.config.graceDays = Number(parsed.config.graceDays) > 0 ? Number(parsed.config.graceDays) : 14;
+        }
+
+        saveStore(true);
+        drawClients();
+        drawSettings();
+        setImportStatus("Respaldo importado: " + importedClients.length + " cliente(s).");
+      } catch (err) {
+        setImportStatus("Error al leer JSON: archivo dañado o formato inválido.");
+      }
+    };
+    r.onerror = function () {
+      setImportStatus("No se pudo leer el archivo seleccionado.");
+    };
+    r.readAsText(f);
+    ev.target.value = "";
+  }
+
+  function bindEvents() {
+    if (eventsBound) return;
+    eventsBound = true;
+
+    var tabBtns = document.querySelectorAll(".tab-btn");
+    for (var i = 0; i < tabBtns.length; i++) {
+      (function (b) { b.addEventListener("click", function () { goTab(b.getAttribute("data-tab")); }); })(tabBtns[i]);
+    }
+
+    var quickBtns = document.querySelectorAll(".pill-btn");
+    for (var q = 0; q < quickBtns.length; q++) {
+      (function (qb) {
+        qb.addEventListener("click", function () {
+          applyQuickFilter(qb.getAttribute("data-quick"));
+        });
+      })(quickBtns[q]);
+    }
+
+    document.getElementById("btnMoraNotify").addEventListener("click", function () {
+      applyQuickFilter("MORA");
+    });
+
+    var closeBtns = document.querySelectorAll("[data-close]");
+    for (var j = 0; j < closeBtns.length; j++) {
+      (function (cb) { cb.addEventListener("click", function () { closeBox(cb.getAttribute("data-close")); }); })(closeBtns[j]);
+    }
+
+    document.getElementById("qInput").addEventListener("input", drawClients);
+    document.getElementById("typeSelect").addEventListener("change", drawClients);
+    document.getElementById("stateSelect").addEventListener("change", drawClients);
+    document.getElementById("btnNewRecord").addEventListener("click", openRecordModal);
+    document.getElementById("recType").addEventListener("change", toggleTypeFields);
+    document.getElementById("recCapArt").addEventListener("input", checkOver200);
+    document.getElementById("recCap").addEventListener("input", checkOver200);
+    document.getElementById("recordForm").addEventListener("submit", saveRecord);
+
+    document.getElementById("btnAddPayment").addEventListener("click", function () { openPayModal(currentClientId, null); });
+    document.getElementById("btnWhatsApp").addEventListener("click", openWhatsAppModal);
+    document.getElementById("waTemplateSelect").addEventListener("change", onWaTemplateChange);
+    document.getElementById("btnSendWaNow").addEventListener("click", sendWhatsAppNow);
+    document.getElementById("btnEditClient").addEventListener("click", editCurrentClient);
+    document.getElementById("btnDeleteClient").addEventListener("click", deleteCurrentClient);
+
+    document.getElementById("payMode").addEventListener("change", togglePayInt);
+    document.getElementById("payForm").addEventListener("submit", savePay);
+    document.getElementById("btnCopyReceipt").addEventListener("click", copyReceipt);
+    document.getElementById("btnDoneReceipt").addEventListener("click", doneReceipt);
+
+    document.getElementById("btnUnlockPin").addEventListener("click", checkPin);
+    document.getElementById("btnLockPin").addEventListener("click", lockPin);
+
+    document.getElementById("btnSaveGrace").addEventListener("click", saveGrace);
+    document.getElementById("btnSaveCloud").addEventListener("click", saveCloud);
+    document.getElementById("btnSyncCloud").addEventListener("click", function () { syncCloud(false); });
+    document.getElementById("btnSetPin").addEventListener("click", setPin);
+    document.getElementById("btnClearPin").addEventListener("click", clearPin);
+    document.getElementById("btnExportJson").addEventListener("click", exportJson);
+    document.getElementById("btnImportTrigger").addEventListener("click", function () { document.getElementById("importFile").click(); });
+    document.getElementById("importFile").addEventListener("change", importJson);
+  }
+
+  function initApp() {
+    loadStore();
+    bindEvents();
+    updateCloudBadge();
+    updateMoraButton();
+    drawClients();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initApp);
+  } else {
+    initApp();
+  }
+})();
 </script>
 </body>
-            </html>
+  </html>
