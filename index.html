@@ -5,450 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediControl LISCANO</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: #0b1020;
-      color: #f8fafc;
-      padding: 14px;
-      padding-bottom: 50px;
-    }
-
-    .wrap {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    .top-box {
-      background: #1e1b4b;
-      border: 1px solid #3730a3;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .top-title {
-      font-size: 1.3rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .cloud-bar {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.75);
-      padding: 5px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #f59e0b;
-    }
-    .dot.ok {
-      background: #10b981;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #334155;
-    }
-
-    .tab-btn.active {
-      background: #ffffff;
-      color: #0f172a;
-      border-color: #ffffff;
-    }
-
-    .btn-primary {
-      background: #4f46e5;
-      border-color: #6366f1;
-      color: #ffffff;
-    }
-    .btn-primary:hover {
-      background: #4338ca;
-    }
-
-    .btn-teal {
-      background: #0d9488;
-      border-color: #14b8a6;
-      color: #ffffff;
-    }
-    .btn-teal:hover {
-      background: #0f766e;
-    }
-
-    .btn-rose {
-      background: #4c0519;
-      border-color: #be123c;
-      color: #fecdd3;
-    }
-    .btn-rose:hover {
-      background: #881337;
-    }
-
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-    }
-
-    .card {
-      background: #111827;
-      border: 1px solid #1f2937;
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    input, select, textarea {
-      background: #1f2937;
-      color: #f8fafc;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.9rem;
-    }
-
-    input::placeholder, textarea::placeholder {
-      color: #9ca3af;
-    }
-
-    .filters input {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 12px;
-    }
-
-    .item-card {
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-left: 4px solid #6366f1;
-      border-radius: 12px;
-      padding: 13px;
-      cursor: pointer;
-    }
-
-    .item-card.artefacto {
-      border-left-color: #14b8a6;
-    }
-
-    .item-card.mora {
-      border-color: #ef4444;
-      border-left: 4px solid #ef4444;
-    }
-
-    .item-card:hover {
-      background: #273449;
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .card-name {
-      font-size: 1.02rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .solo-int {
-      background: rgba(245, 158, 11, 0.22);
-      color: #fde68a;
-      border: 1px solid #f59e0b;
-    }
-
-    .mora-badge {
-      display: inline-block;
-      margin-top: 6px;
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border: 1px solid #ef4444;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(99, 102, 241, 0.22);
-      color: #c7d2fe;
-      white-space: nowrap;
-    }
-
-    .tag.artefacto {
-      background: rgba(20, 184, 166, 0.22);
-      color: #99f6e4;
-    }
-
-    .sub {
-      font-size: 0.8rem;
-      color: #9ca3af;
-      margin-top: 4px;
-    }
-
-    .pending {
-      font-size: 1.24rem;
-      font-weight: 800;
-      margin-top: 10px;
-    }
-
-    .pending span {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: #9ca3af;
-    }
-
-    .foot {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed #374151;
-      font-size: 0.8rem;
-      color: #d1d5db;
-      font-weight: 600;
-    }
-
-    .modal-bg {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      justify-content: center;
-      align-items: center;
-      padding: 12px;
-      z-index: 200;
-    }
-    .modal-bg.open {
-      display: flex;
-    }
-
-    .modal {
-      background: #111827;
-      border: 1px solid #374151;
-      border-radius: 14px;
-      width: 100%;
-      max-width: 560px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 16px;
-    }
-
-    .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #1f2937;
-    }
-
-    .field {
-      margin-bottom: 10px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: #d1d5db;
-      margin-bottom: 4px;
-    }
-    .field input, .field select, .field textarea {
-      width: 100%;
-    }
-
-    .row2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    @media (max-width: 500px) {
-      .row2 { grid-template-columns: 1fr; }
-    }
-
-    .sum3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    @media (max-width: 480px) {
-      .sum3 { grid-template-columns: 1fr; }
-    }
-
-    .stat-box {
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 10px;
-      padding: 9px;
-    }
-    .stat-box small {
-      display: block;
-      font-size: 0.74rem;
-      color: #9ca3af;
-    }
-    .stat-box strong {
-      font-size: 1.02rem;
-    }
-
-    .alert-amber {
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid #f59e0b;
-      color: #fde68a;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .alert-mora {
-      background: rgba(239, 68, 68, 0.18);
-      border: 1px solid #ef4444;
-      color: #fca5a5;
-      padding: 8px 11px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .reg-box {
-      background: #1e1b4b;
-      border: 1px solid #3730a3;
-      border-radius: 12px;
-      padding: 12px;
-      margin: 10px 0;
-    }
-
-    .bar {
-      height: 11px;
-      background: #0f172a;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      margin: 7px 0;
-    }
-    .bar-c {
-      background: #6366f1;
-      height: 100%;
-    }
-    .bar-i {
-      background: #f59e0b;
-      height: 100%;
-    }
-
-    .pay-row {
-      border-top: 1px solid #1f2937;
-      padding: 8px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .kpi {
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 10px;
-      padding: 11px;
-    }
-    .kpi small {
-      display: block;
-      font-size: 0.75rem;
-      color: #9ca3af;
-    }
-    .kpi strong {
-      font-size: 1.2rem;
-      color: #a5b4fc;
-    }
-
-    .receipt {
-      background: #1f2937;
-      border: 1px dashed #6b7280;
-      border-radius: 10px;
-      padding: 12px;
-      font-size: 0.86rem;
-    }
-    .receipt p {
-      margin-bottom: 5px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #6366f1;
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      z-index: 400;
-      display: none;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0b1020; color: #f8fafc; padding: 14px; padding-bottom: 50px; }
+    .wrap { max-width: 920px; margin: 0 auto; }
+    .top-box { background: #1e1b4b; border: 1px solid #3730a3; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .top-title { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+    .cloud-bar { display: inline-flex; align-items: center; gap: 7px; font-size: 0.82rem; color: #cbd5e1; background: rgba(15,23,42,0.75); padding: 5px 10px; border-radius: 999px; margin-bottom: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; }
+    .dot.ok { background: #10b981; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 9px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    button:hover { background: #334155; }
+    .tab-btn.active { background: #ffffff; color: #0f172a; border-color: #ffffff; }
+    .btn-primary { background: #4f46e5; border-color: #6366f1; color: #fff; }
+    .btn-primary:hover { background: #4338ca; }
+    .btn-teal { background: #0d9488; border-color: #14b8a6; color: #fff; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-rose { background: #4c0519; border-color: #be123c; color: #fecdd3; }
+    .btn-rose:hover { background: #881337; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input, select, textarea { background: #1f2937; color: #f8fafc; border: 1px solid #374151; border-radius: 8px; padding: 9px 11px; font-size: 0.9rem; }
+    input::placeholder, textarea::placeholder { color: #9ca3af; }
+    .filters input { flex: 1; min-width: 180px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 12px; }
+    .item-card { background: #1f2937; border: 1px solid #374151; border-left: 4px solid #6366f1; border-radius: 12px; padding: 13px; cursor: pointer; }
+    .item-card.artefacto { border-left-color: #14b8a6; }
+    .item-card.mora { border-color: #ef4444; border-left: 4px solid #ef4444; }
+    .item-card:hover { background: #273449; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-name { font-size: 1.02rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
+    .solo-int { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid #f59e0b; }
+    .mora-badge { display: inline-block; margin-top: 6px; background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid #ef4444; font-size: 0.74rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .tag { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(99,102,241,0.22); color: #c7d2fe; white-space: nowrap; }
+    .tag.artefacto { background: rgba(20,184,166,0.22); color: #99f6e4; }
+    .sub { font-size: 0.8rem; color: #9ca3af; margin-top: 4px; }
+    .pending { font-size: 1.24rem; font-weight: 800; margin-top: 10px; }
+    .pending span { font-size: 0.78rem; font-weight: 500; color: #9ca3af; }
+    .foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #374151; font-size: 0.8rem; color: #d1d5db; font-weight: 600; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; padding: 12px; z-index: 200; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #111827; border: 1px solid #374151; border-radius: 14px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 16px; }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #1f2937; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: #d1d5db; margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 500px) { .row2 { grid-template-columns: 1fr; } }
+    .sum3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (max-width: 480px) { .sum3 { grid-template-columns: 1fr; } }
+    .stat-box { background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 9px; }
+    .stat-box small { display: block; font-size: 0.74rem; color: #9ca3af; }
+    .stat-box strong { font-size: 1.02rem; }
+    .alert-amber { background: rgba(245,158,11,0.18); border: 1px solid #f59e0b; color: #fde68a; padding: 8px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; }
+    .alert-mora { background: rgba(239,68,68,0.18); border: 1px solid #ef4444; color: #fca5a5; padding: 8px 11px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; }
+    .reg-box { background: #1e1b4b; border: 1px solid #3730a3; border-radius: 12px; padding: 12px; margin: 10px 0; }
+    .bar { height: 11px; background: #0f172a; border-radius: 999px; overflow: hidden; display: flex; margin: 7px 0; }
+    .bar-c { background: #6366f1; height: 100%; }
+    .bar-i { background: #f59e0b; height: 100%; }
+    .pay-row { border-top: 1px solid #1f2937; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.84rem; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi { background: #1f2937; border: 1px solid #374151; border-radius: 10px; padding: 11px; }
+    .kpi small { display: block; font-size: 0.75rem; color: #9ca3af; }
+    .kpi strong { font-size: 1.2rem; color: #a5b4fc; }
+    .receipt { background: #1f2937; border: 1px dashed #6b7280; border-radius: 10px; padding: 12px; font-size: 0.86rem; }
+    .receipt p { margin-bottom: 5px; }
+    .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #f8fafc; border: 1px solid #6366f1; padding: 9px 16px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; z-index: 400; display: none; }
+    .js-err { background: #450a0a; border: 1px solid #ef4444; color: #fecaca; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 0.84rem; display: none; }
   </style>
 </head>
 <body>
 <div class="wrap">
+  <div id="jsErrorBox" class="js-err"></div>
+
   <div class="top-box">
     <div class="top-title">CrediControl LISCANO</div>
     <div class="cloud-bar">
@@ -456,36 +86,34 @@
       <span id="cloudStatusLabel">No sincronizado con la nube</span>
     </div>
     <div class="tabs" id="tabBar">
-      <button type="button" class="tab-btn active" data-tab="clientes" onclick="goTab('clientes')">Clientes</button>
-      <button type="button" class="tab-btn" data-tab="finanzas" onclick="goTab('finanzas')">Control Financiero</button>
-      <button type="button" class="tab-btn" data-tab="ajustes" onclick="goTab('ajustes')">Ajustes y Respaldo</button>
+      <button type="button" class="tab-btn active" data-tab="clientes">Clientes</button>
+      <button type="button" class="tab-btn" data-tab="finanzas">Control Financiero</button>
+      <button type="button" class="tab-btn" data-tab="ajustes">Ajustes y Respaldo</button>
     </div>
   </div>
 
-  <!-- PANTALLA 1: CLIENTES -->
   <div id="view-clientes" class="view">
     <div class="card">
       <div class="filters">
-        <input type="text" id="qInput" placeholder="Buscar nombre, teléfono o artículo..." oninput="drawClients()" />
-        <select id="typeSelect" onchange="drawClients()">
+        <input type="text" id="qInput" placeholder="Buscar nombre, telefono o articulo..." />
+        <select id="typeSelect">
           <option value="ALL">Todo tipo</option>
-          <option value="PRESTAMO">Préstamo / Microcrédito</option>
+          <option value="PRESTAMO">Prestamo / Microcredito</option>
           <option value="ARTEFACTO">Artefacto</option>
         </select>
-        <select id="stateSelect" onchange="drawClients()">
+        <select id="stateSelect">
           <option value="ACTIVE">Activos</option>
           <option value="MORA">Morosos / En mora</option>
-          <option value="INTEREST_ONLY">Solo interés</option>
+          <option value="INTEREST_ONLY">Solo interes</option>
           <option value="PAID">Saldados</option>
           <option value="ALL">Todos</option>
         </select>
-        <button type="button" class="btn-primary" onclick="openRecordModal()">+ Nuevo registro</button>
+        <button type="button" class="btn-primary" id="btnNewRecord">+ Nuevo registro</button>
       </div>
       <div id="clientGrid" class="grid"></div>
     </div>
   </div>
 
-  <!-- PANTALLA 2: CONTROL FINANCIERO -->
   <div id="view-finanzas" class="view" style="display:none;">
     <div id="pinCard" class="card" style="max-width:380px; margin:16px auto;">
       <h2 style="font-size:1.08rem; margin-bottom:6px;">Control Financiero</h2>
@@ -494,34 +122,33 @@
         <label for="pinField">PIN</label>
         <input type="password" id="pinField" maxlength="8" placeholder="Escribe tu PIN" />
       </div>
-      <button type="button" class="btn-primary" style="width:100%;" onclick="checkPin()">Entrar</button>
+      <button type="button" class="btn-primary" style="width:100%;" id="btnUnlockPin">Entrar</button>
       <p id="pinMsg" style="color:#fca5a5; font-size:0.8rem; font-weight:700; margin-top:8px; display:none;">PIN incorrecto.</p>
     </div>
 
     <div id="finCard" class="card" style="display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
         <h2 style="font-size:1.08rem;">Resumen Financiero</h2>
-        <button type="button" class="btn-sm" onclick="lockPin()">Bloquear</button>
+        <button type="button" class="btn-sm" id="btnLockPin">Bloquear</button>
       </div>
       <div id="finKpis" class="kpi-grid"></div>
       <div id="finExtra" style="font-size:0.86rem; color:#d1d5db;"></div>
     </div>
   </div>
 
-  <!-- PANTALLA 3: AJUSTES Y RESPALDO -->
   <div id="view-ajustes" class="view" style="display:none;">
     <div class="card">
-      <h2 style="font-size:1.04rem; margin-bottom:8px;">Días de gracia para mora</h2>
+      <h2 style="font-size:1.04rem; margin-bottom:8px;">Dias de gracia para mora</h2>
       <div class="row2">
         <div class="field">
-          <label for="graceDays">Días sin abono para marcar "En mora"</label>
+          <label for="graceDays">Dias sin abono para marcar "En mora"</label>
           <input type="number" id="graceDays" min="1" max="120" value="14" />
         </div>
         <div class="field" style="display:flex; align-items:flex-end;">
-          <button type="button" class="btn-primary" onclick="saveGrace()">Guardar días de mora</button>
+          <button type="button" class="btn-primary" id="btnSaveGrace">Guardar dias de mora</button>
         </div>
       </div>
-      <p style="font-size:0.78rem; color:#9ca3af;">Si un cliente con saldo pendiente no tiene abonos en esa cantidad de días, aparece en "Morosos / En mora".</p>
+      <p style="font-size:0.78rem; color:#9ca3af;">Si un cliente con saldo pendiente no tiene abonos en esa cantidad de dias, aparece en "Morosos / En mora".</p>
     </div>
 
     <div class="card">
@@ -533,12 +160,12 @@
       <div class="field">
         <label style="display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
           <input type="checkbox" id="autoSyncField" />
-          Respaldo automático al guardar o editar
+          Respaldo automatico al guardar o editar
         </label>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn-primary" onclick="saveCloud()">Guardar nube</button>
-        <button type="button" class="btn-teal" onclick="syncCloud(false)">Sincronizar ahora</button>
+        <button type="button" class="btn-primary" id="btnSaveCloud">Guardar nube</button>
+        <button type="button" class="btn-teal" id="btnSyncCloud">Sincronizar ahora</button>
       </div>
       <p id="cloudNote" style="font-size:0.8rem; color:#9ca3af; margin-top:8px;"></p>
     </div>
@@ -551,8 +178,8 @@
           <input type="password" id="newPinField" maxlength="8" placeholder="Ej. 1234" />
         </div>
         <div class="field" style="display:flex; align-items:flex-end; gap:8px;">
-          <button type="button" class="btn-primary" onclick="setPin()">Guardar PIN</button>
-          <button type="button" onclick="clearPin()">Quitar PIN</button>
+          <button type="button" class="btn-primary" id="btnSetPin">Guardar PIN</button>
+          <button type="button" id="btnClearPin">Quitar PIN</button>
         </div>
       </div>
       <p id="pinStatusText" style="font-size:0.8rem; color:#9ca3af;"></p>
@@ -561,22 +188,21 @@
     <div class="card">
       <h2 style="font-size:1.04rem; margin-bottom:8px;">Copia manual (JSON)</h2>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button type="button" onclick="exportJson()">Exportar JSON</button>
-        <button type="button" onclick="document.getElementById('importFile').click()">Importar JSON</button>
-        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+        <button type="button" id="btnExportJson">Exportar JSON</button>
+        <button type="button" id="btnImportTrigger">Importar JSON</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
       </div>
     </div>
   </div>
 </div>
 
-<!-- MODAL REGISTRO -->
 <div id="modalRecord" class="modal-bg">
   <div class="modal">
     <div class="modal-top">
       <h2 id="recModalTitle" style="font-size:1.08rem;">Nuevo registro</h2>
-      <button type="button" class="btn-sm" onclick="closeBox('modalRecord')">Cerrar</button>
+      <button type="button" class="btn-sm" data-close="modalRecord">Cerrar</button>
     </div>
-    <form onsubmit="saveRecord(event)">
+    <form id="recordForm">
       <input type="hidden" id="recId" />
       <div class="row2">
         <div class="field">
@@ -584,7 +210,7 @@
           <input type="text" id="recName" required />
         </div>
         <div class="field">
-          <label for="recPhone">Teléfono</label>
+          <label for="recPhone">Telefono</label>
           <input type="text" id="recPhone" />
         </div>
       </div>
@@ -592,13 +218,13 @@
         <div class="field">
           <label for="recType">Tipo *</label>
           <select id="recType">
-            <option value="PRESTAMO">Préstamo / Microcrédito</option>
+            <option value="PRESTAMO">Prestamo / Microcredito</option>
             <option value="ARTEFACTO">Artefacto</option>
           </select>
         </div>
         <div class="field">
           <label for="recDesc">Artefacto o detalle</label>
-          <input type="text" id="recDesc" placeholder="Ej. Nevera, moto o préstamo" />
+          <input type="text" id="recDesc" placeholder="Ej. Nevera, moto o prestamo" />
         </div>
       </div>
       <div class="row2">
@@ -607,7 +233,7 @@
           <input type="number" id="recCap" step="0.01" min="0.01" required />
         </div>
         <div class="field">
-          <label for="recRate">Tasa de interés (%) *</label>
+          <label for="recRate">Tasa de interes (%) *</label>
           <input type="number" id="recRate" step="0.01" min="0" value="10" required />
         </div>
       </div>
@@ -629,14 +255,13 @@
         <textarea id="recNotes" rows="2"></textarea>
       </div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" onclick="closeBox('modalRecord')">Cancelar</button>
+        <button type="button" data-close="modalRecord">Cancelar</button>
         <button type="submit" class="btn-primary">Guardar</button>
       </div>
     </form>
   </div>
 </div>
 
-<!-- MODAL DETALLE -->
 <div id="modalDetail" class="modal-bg">
   <div class="modal">
     <div class="modal-top">
@@ -644,7 +269,7 @@
         <h2 id="detName" style="font-size:1.08rem;">Cliente</h2>
         <div id="detInfo" style="font-size:0.78rem; color:#9ca3af;"></div>
       </div>
-      <button type="button" class="btn-sm" onclick="closeBox('modalDetail')">Cerrar</button>
+      <button type="button" class="btn-sm" data-close="modalDetail">Cerrar</button>
     </div>
 
     <div id="detMoraAlert" class="alert-mora" style="display:none;"></div>
@@ -660,15 +285,15 @@
         <strong id="detRem" style="color:#a5b4fc;">$0.00</strong>
       </div>
       <div class="stat-box">
-        <small>Interés por ciclo ($)</small>
+        <small>Interes por ciclo ($)</small>
         <strong id="detCycle" style="color:#5eead4;">$0.00</strong>
       </div>
     </div>
 
     <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-      <button type="button" class="btn-teal" onclick="openPayModal(currentClientId, null)">+ Registrar abono</button>
-      <button type="button" class="btn-sm" onclick="editCurrentClient()">Editar ficha</button>
-      <button type="button" class="btn-rose btn-sm" onclick="deleteCurrentClient()">Eliminar</button>
+      <button type="button" class="btn-teal" id="btnAddPayment">+ Registrar abono</button>
+      <button type="button" class="btn-sm" id="btnEditClient">Editar ficha</button>
+      <button type="button" class="btn-rose btn-sm" id="btnDeleteClient">Eliminar</button>
     </div>
 
     <div class="reg-box">
@@ -689,23 +314,22 @@
   </div>
 </div>
 
-<!-- MODAL ABONO + RECIBO -->
 <div id="modalPay" class="modal-bg">
   <div class="modal" style="max-width:440px;">
     <div class="modal-top">
       <h2 id="payModalTitle" style="font-size:1.06rem;">Registrar abono</h2>
-      <button type="button" class="btn-sm" onclick="closeBox('modalPay')">Cerrar</button>
+      <button type="button" class="btn-sm" data-close="modalPay">Cerrar</button>
     </div>
 
-    <form id="payForm" onsubmit="savePay(event)">
+    <form id="payForm">
       <input type="hidden" id="payCid" />
       <input type="hidden" id="payPid" />
 
       <div class="field">
-        <label for="payMode">Aplicación *</label>
-        <select id="payMode" onchange="togglePayInt()">
-          <option value="MIXTO">Mixto (interés y capital)</option>
-          <option value="SOLO_INTERES">Solo interés</option>
+        <label for="payMode">Aplicacion *</label>
+        <select id="payMode">
+          <option value="MIXTO">Mixto (interes y capital)</option>
+          <option value="SOLO_INTERES">Solo interes</option>
           <option value="SOLO_CAPITAL">Solo capital</option>
         </select>
       </div>
@@ -722,7 +346,7 @@
       </div>
 
       <div class="field" id="payIntBox">
-        <label for="payInt">Monto a interés ($)</label>
+        <label for="payInt">Monto a interes ($)</label>
         <input type="number" id="payInt" step="0.01" min="0" />
       </div>
 
@@ -732,24 +356,24 @@
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button type="button" onclick="closeBox('modalPay')">Cancelar</button>
+        <button type="button" data-close="modalPay">Cancelar</button>
         <button type="submit" class="btn-primary">Guardar abono</button>
       </div>
     </form>
 
     <div id="recBox" style="display:none;">
       <div class="receipt">
-        <p style="font-weight:800; color:#a5b4fc;">RECIBO — CrediControl LISCANO</p>
+        <p style="font-weight:800; color:#a5b4fc;">RECIBO - CrediControl LISCANO</p>
         <p><strong>Cliente:</strong> <span id="rcName"></span></p>
         <p><strong>Fecha:</strong> <span id="rcDate"></span></p>
-        <p><strong>Aplicación:</strong> <span id="rcMode"></span></p>
-        <p><strong>Interés ($):</strong> <span id="rcInt"></span></p>
+        <p><strong>Aplicacion:</strong> <span id="rcMode"></span></p>
+        <p><strong>Interes ($):</strong> <span id="rcInt"></span></p>
         <p><strong>Capital descontado ($):</strong> <span id="rcCap"></span></p>
         <p style="margin-bottom:0;"><strong>Capital restante ($):</strong> <span id="rcRem"></span></p>
       </div>
       <div style="display:flex; gap:8px; margin-top:10px;">
-        <button type="button" style="flex:1;" onclick="copyReceipt()">Copiar recibo</button>
-        <button type="button" class="btn-primary" style="flex:1;" onclick="doneReceipt()">Listo</button>
+        <button type="button" style="flex:1;" id="btnCopyReceipt">Copiar recibo</button>
+        <button type="button" class="btn-primary" style="flex:1;" id="btnDoneReceipt">Listo</button>
       </div>
     </div>
   </div>
@@ -758,17 +382,19 @@
 <div id="toast" class="toast"></div>
 
 <script>
+window.addEventListener("error", function (e) {
+  var box = document.getElementById("jsErrorBox");
+  if (box) {
+    box.style.display = "block";
+    box.textContent = "Error de script: " + (e.message || "revisa la consola");
+  }
+});
+
 var STORAGE_KEY = "credicontrol_liscano_v2";
 var memStore = "";
 var appData = {
   clients: [],
-  config: {
-    cloudUrl: "",
-    autoSync: false,
-    lastSync: "",
-    pin: "",
-    graceDays: 14
-  }
+  config: { cloudUrl: "", autoSync: false, lastSync: "", pin: "", graceDays: 14 }
 };
 var currentClientId = null;
 var finUnlocked = false;
@@ -779,9 +405,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(function () {
-    el.style.display = "none";
-  }, 2400);
+  window._toastTimer = setTimeout(function () { el.style.display = "none"; }, 2400);
 }
 
 function todayIso() {
@@ -818,13 +442,10 @@ function loadStore() {
     var ls = window.localStorage.getItem(STORAGE_KEY);
     if (ls) raw = ls;
   } catch (e) {}
-
   if (!raw) return;
   try {
     var parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.clients)) {
-      appData.clients = parsed.clients;
-    }
+    if (parsed && Array.isArray(parsed.clients)) appData.clients = parsed.clients;
     if (parsed && parsed.config) {
       appData.config.cloudUrl = parsed.config.cloudUrl || "";
       appData.config.autoSync = !!parsed.config.autoSync;
@@ -838,32 +459,21 @@ function loadStore() {
 function saveStore(autoPush) {
   var txt = JSON.stringify(appData);
   memStore = txt;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, txt);
-  } catch (e) {}
+  try { window.localStorage.setItem(STORAGE_KEY, txt); } catch (e) {}
   updateCloudBadge();
-  if (autoPush && appData.config.autoSync && appData.config.cloudUrl) {
-    syncCloud(true);
-  }
+  if (autoPush && appData.config.autoSync && appData.config.cloudUrl) syncCloud(true);
 }
 
 function goTab(name) {
   var views = document.querySelectorAll(".view");
-  for (var i = 0; i < views.length; i++) {
-    views[i].style.display = "none";
-  }
+  for (var i = 0; i < views.length; i++) views[i].style.display = "none";
   var target = document.getElementById("view-" + name);
   if (target) target.style.display = "block";
-
   var btns = document.querySelectorAll(".tab-btn");
   for (var j = 0; j < btns.length; j++) {
-    if (btns[j].getAttribute("data-tab") === name) {
-      btns[j].classList.add("active");
-    } else {
-      btns[j].classList.remove("active");
-    }
+    if (btns[j].getAttribute("data-tab") === name) btns[j].classList.add("active");
+    else btns[j].classList.remove("active");
   }
-
   if (name === "clientes") drawClients();
   if (name === "finanzas") drawFinance();
   if (name === "ajustes") drawSettings();
@@ -877,15 +487,10 @@ function getClient(id) {
 }
 
 function calcClient(c) {
-  var capPaid = 0;
-  var intPaid = 0;
-  var streak = 0;
+  var capPaid = 0, intPaid = 0, streak = 0;
   var lastPayDate = c.startDate || todayIso();
-
   var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
-  pays.sort(function (a, b) {
-    return String(a.date).localeCompare(String(b.date));
-  });
+  pays.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
 
   for (var i = 0; i < pays.length; i++) {
     var p = pays[i];
@@ -894,47 +499,33 @@ function calcClient(c) {
     capPaid += ca;
     intPaid += ia;
     if (p.date) lastPayDate = p.date;
-
-    if (p.mode === "SOLO_INTERES" || (ca === 0 && ia > 0)) {
-      streak += 1;
-    } else if (ca > 0) {
-      streak = 0;
-    }
+    if (p.mode === "SOLO_INTERES" || (ca === 0 && ia > 0)) streak += 1;
+    else if (ca > 0) streak = 0;
   }
 
   var initial = Number(c.capital) || 0;
   var remaining = initial - capPaid;
   if (remaining < 0) remaining = 0;
-
   var rate = Number(c.rate) || 0;
   var cycleInt = remaining * (rate / 100);
   var isSoloInt = remaining > 0 && streak > 0;
   var daysLate = daysBetween(lastPayDate);
   var grace = Number(appData.config.graceDays) || 14;
   var inMora = remaining > 0 && daysLate >= grace;
-
   var unit = c.frequency === "QUINCENAL"
     ? (streak === 1 ? "quincena" : "quincenas")
     : (streak === 1 ? "semana" : "semanas");
 
   return {
-    initial: initial,
-    capPaid: capPaid,
-    intPaid: intPaid,
-    remaining: remaining,
-    cycleInt: cycleInt,
-    streak: streak,
-    isSoloInt: isSoloInt,
-    streakLabel: streak + " " + unit,
-    daysLate: daysLate,
-    inMora: inMora
+    initial: initial, capPaid: capPaid, intPaid: intPaid, remaining: remaining,
+    cycleInt: cycleInt, streak: streak, isSoloInt: isSoloInt,
+    streakLabel: streak + " " + unit, daysLate: daysLate, inMora: inMora
   };
 }
 
 function drawClients() {
   var grid = document.getElementById("clientGrid");
   if (!grid) return;
-
   var q = (document.getElementById("qInput").value || "").toLowerCase().trim();
   var tFilter = document.getElementById("typeSelect").value;
   var sFilter = document.getElementById("stateSelect").value;
@@ -945,64 +536,86 @@ function drawClients() {
       (c.name || "").toLowerCase().indexOf(q) !== -1 ||
       (c.phone || "").toLowerCase().indexOf(q) !== -1 ||
       (c.itemDesc || "").toLowerCase().indexOf(q) !== -1;
-
     var matchType = (tFilter === "ALL") || (c.opType === tFilter);
-
     var matchState = true;
     if (sFilter === "ACTIVE") matchState = st.remaining > 0;
     else if (sFilter === "MORA") matchState = st.inMora;
     else if (sFilter === "INTEREST_ONLY") matchState = st.isSoloInt;
     else if (sFilter === "PAID") matchState = st.remaining === 0;
-
     return matchQ && matchType && matchState;
   });
 
+  grid.innerHTML = "";
   if (list.length === 0) {
-    grid.innerHTML = "<p style='color:#9ca3af; padding:12px; grid-column:1/-1;'>No hay clientes en este filtro.</p>";
+    var empty = document.createElement("p");
+    empty.style.color = "#9ca3af";
+    empty.style.padding = "12px";
+    empty.style.gridColumn = "1/-1";
+    empty.textContent = "No hay clientes en este filtro.";
+    grid.appendChild(empty);
     return;
   }
 
-  var out = "";
   for (var i = 0; i < list.length; i++) {
-    var c = list[i];
-    var st = calcClient(c);
-    var isArt = c.opType === "ARTEFACTO";
-    var cardClass = "item-card" + (isArt ? " artefacto" : "") + (st.inMora ? " mora" : "");
-    var nameClass = "card-name" + (st.isSoloInt ? " solo-int" : "");
-    var tagClass = "tag" + (isArt ? " artefacto" : "");
-    var freqLbl = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
+    (function (c) {
+      var st = calcClient(c);
+      var isArt = c.opType === "ARTEFACTO";
+      var freqLbl = c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal";
+      var card = document.createElement("div");
+      card.className = "item-card" + (isArt ? " artefacto" : "") + (st.inMora ? " mora" : "");
+      card.addEventListener("click", function () { openDetail(c.id); });
 
-    out += "<div class='" + cardClass + "' onclick="openDetail('" + c.id + "')">";
-    out += "<div class='card-top'>";
-    out += "<span class='" + nameClass + "'>" + esc(c.name) + "</span>";
-    out += "<span class='" + tagClass + "'>" + (isArt ? "Artefacto" : "Préstamo / Microcrédito") + "</span>";
-    out += "</div>";
-    if (c.itemDesc) {
-      out += "<div class='sub'>" + esc(c.itemDesc) + "</div>";
-    }
-    if (st.inMora) {
-      out += "<span class='mora-badge'>En mora (" + st.daysLate + " días)</span>";
-    }
-    out += "<div class='pending'>" + fmtMoney(st.remaining) + " <span>pendiente</span></div>";
-    out += "<div class='foot'>";
-    out += "<span>Interés " + freqLbl.toLowerCase() + ": " + fmtMoney(st.cycleInt) + "</span>";
-    out += "<span>" + (st.remaining === 0 ? "Saldado" : freqLbl) + "</span>";
-    out += "</div>";
-    out += "</div>";
+      var top = document.createElement("div");
+      top.className = "card-top";
+      var nameSpan = document.createElement("span");
+      nameSpan.className = "card-name" + (st.isSoloInt ? " solo-int" : "");
+      nameSpan.textContent = c.name || "Sin nombre";
+      var tagSpan = document.createElement("span");
+      tagSpan.className = "tag" + (isArt ? " artefacto" : "");
+      tagSpan.textContent = isArt ? "Artefacto" : "Prestamo / Microcredito";
+      top.appendChild(nameSpan);
+      top.appendChild(tagSpan);
+      card.appendChild(top);
+
+      if (c.itemDesc) {
+        var sub = document.createElement("div");
+        sub.className = "sub";
+        sub.textContent = c.itemDesc;
+        card.appendChild(sub);
+      }
+
+      if (st.inMora) {
+        var badge = document.createElement("span");
+        badge.className = "mora-badge";
+        badge.textContent = "En mora (" + st.daysLate + " dias)";
+        card.appendChild(badge);
+      }
+
+      var pend = document.createElement("div");
+      pend.className = "pending";
+      pend.textContent = fmtMoney(st.remaining) + " ";
+      var pendSub = document.createElement("span");
+      pendSub.textContent = "pendiente";
+      pend.appendChild(pendSub);
+      card.appendChild(pend);
+
+      var foot = document.createElement("div");
+      foot.className = "foot";
+      var fLeft = document.createElement("span");
+      fLeft.textContent = "Interes " + freqLbl.toLowerCase() + ": " + fmtMoney(st.cycleInt);
+      var fRight = document.createElement("span");
+      fRight.textContent = st.remaining === 0 ? "Saldado" : freqLbl;
+      foot.appendChild(fLeft);
+      foot.appendChild(fRight);
+      card.appendChild(foot);
+
+      grid.appendChild(card);
+    })(list[i]);
   }
-
-  grid.innerHTML = out;
 }
 
-function openBox(id) {
-  var el = document.getElementById(id);
-  if (el) el.classList.add("open");
-}
-
-function closeBox(id) {
-  var el = document.getElementById(id);
-  if (el) el.classList.remove("open");
-}
+function openBox(id) { var el = document.getElementById(id); if (el) el.classList.add("open"); }
+function closeBox(id) { var el = document.getElementById(id); if (el) el.classList.remove("open"); }
 
 function openRecordModal() {
   document.getElementById("recModalTitle").textContent = "Nuevo registro";
@@ -1051,38 +664,22 @@ function saveRecord(ev) {
     startDate: document.getElementById("recDate").value || todayIso(),
     notes: document.getElementById("recNotes").value.trim()
   };
-
   if (!payload.name) return;
-
   if (id) {
     var ex = getClient(id);
     if (ex) {
-      ex.name = payload.name;
-      ex.phone = payload.phone;
-      ex.opType = payload.opType;
-      ex.itemDesc = payload.itemDesc;
-      ex.capital = payload.capital;
-      ex.rate = payload.rate;
-      ex.frequency = payload.frequency;
-      ex.startDate = payload.startDate;
-      ex.notes = payload.notes;
+      ex.name = payload.name; ex.phone = payload.phone; ex.opType = payload.opType;
+      ex.itemDesc = payload.itemDesc; ex.capital = payload.capital; ex.rate = payload.rate;
+      ex.frequency = payload.frequency; ex.startDate = payload.startDate; ex.notes = payload.notes;
     }
   } else {
     appData.clients.unshift({
-      id: uid(),
-      name: payload.name,
-      phone: payload.phone,
-      opType: payload.opType,
-      itemDesc: payload.itemDesc,
-      capital: payload.capital,
-      rate: payload.rate,
-      frequency: payload.frequency,
-      startDate: payload.startDate,
-      notes: payload.notes,
+      id: uid(), name: payload.name, phone: payload.phone, opType: payload.opType,
+      itemDesc: payload.itemDesc, capital: payload.capital, rate: payload.rate,
+      frequency: payload.frequency, startDate: payload.startDate, notes: payload.notes,
       payments: []
     });
   }
-
   saveStore(true);
   closeBox("modalRecord");
   drawClients();
@@ -1092,7 +689,7 @@ function saveRecord(ev) {
 
 function deleteCurrentClient() {
   if (!currentClientId) return;
-  if (!confirm("¿Eliminar este cliente?")) return;
+  if (!confirm("Eliminar este cliente?")) return;
   appData.clients = appData.clients.filter(function (x) { return x.id !== currentClientId; });
   currentClientId = null;
   saveStore(true);
@@ -1110,25 +707,21 @@ function openDetail(id) {
 
   document.getElementById("detName").textContent = c.name;
   document.getElementById("detInfo").textContent =
-    (c.opType === "ARTEFACTO" ? "Artefacto" : "Préstamo / Microcrédito") +
-    " · " + (c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal") +
-    " (" + (c.rate || 0) + "%)" + (c.phone ? " · " + c.phone : "");
+    (c.opType === "ARTEFACTO" ? "Artefacto" : "Prestamo / Microcredito") +
+    " - " + (c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal") +
+    " (" + (c.rate || 0) + "%)" + (c.phone ? " - " + c.phone : "");
 
   var mAlert = document.getElementById("detMoraAlert");
   if (st.inMora) {
     mAlert.style.display = "block";
-    mAlert.textContent = "Cliente en mora: lleva " + st.daysLate + " días sin abonos.";
-  } else {
-    mAlert.style.display = "none";
-  }
+    mAlert.textContent = "Cliente en mora: lleva " + st.daysLate + " dias sin abonos.";
+  } else mAlert.style.display = "none";
 
   var sAlert = document.getElementById("detSoloIntAlert");
   if (st.isSoloInt) {
     sAlert.style.display = "block";
-    sAlert.textContent = "Lleva " + st.streakLabel + " abonando solo interés.";
-  } else {
-    sAlert.style.display = "none";
-  }
+    sAlert.textContent = "Lleva " + st.streakLabel + " abonando solo interes.";
+  } else sAlert.style.display = "none";
 
   document.getElementById("detInit").textContent = fmtMoney(st.initial);
   document.getElementById("detRem").textContent = fmtMoney(st.remaining);
@@ -1145,36 +738,49 @@ function openDetail(id) {
   document.getElementById("txtCapPaid").textContent = "Capital pagado: " + fmtMoney(st.capPaid) + " (" + cPct.toFixed(0) + "% del capital)";
   document.getElementById("txtIntPaid").textContent = "Intereses pagados: " + fmtMoney(st.intPaid) + " (" + iPct.toFixed(0) + "% del capital)";
 
-  if (tot === 0) {
-    document.getElementById("txtSummary").textContent = "Sin abonos registrados todavía.";
-  } else if (st.remaining === 0) {
-    document.getElementById("txtSummary").textContent = "Cuenta saldada. Capital recuperado al 100% con " + fmtMoney(st.intPaid) + " en intereses.";
-  } else {
-    document.getElementById("txtSummary").textContent = "Ha cubierto " + cPct.toFixed(0) + "% del capital real (" + fmtMoney(st.capPaid) + ") y " + fmtMoney(st.intPaid) + " en intereses.";
-  }
+  if (tot === 0) document.getElementById("txtSummary").textContent = "Sin abonos registrados todavia.";
+  else if (st.remaining === 0) document.getElementById("txtSummary").textContent = "Cuenta saldada. Capital recuperado al 100% con " + fmtMoney(st.intPaid) + " en intereses.";
+  else document.getElementById("txtSummary").textContent = "Ha cubierto " + cPct.toFixed(0) + "% del capital real (" + fmtMoney(st.capPaid) + ") y " + fmtMoney(st.intPaid) + " en intereses.";
 
   var hist = document.getElementById("payHistory");
+  hist.innerHTML = "";
   var pays = Array.isArray(c.payments) ? c.payments.slice() : [];
   pays.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
 
   if (pays.length === 0) {
-    hist.innerHTML = "<p style='font-size:0.82rem; color:#9ca3af;'>No hay abonos.</p>";
+    var noPay = document.createElement("p");
+    noPay.style.fontSize = "0.82rem";
+    noPay.style.color = "#9ca3af";
+    noPay.textContent = "No hay abonos.";
+    hist.appendChild(noPay);
   } else {
-    var pOut = "";
     for (var i = 0; i < pays.length; i++) {
-      var p = pays[i];
-      var mTxt = p.mode === "SOLO_INTERES" ? "Solo interés" : (p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
-      pOut += "<div class='pay-row'>";
-      pOut += "<div>";
-      pOut += "<strong>" + fmtMoney(p.amount) + "</strong> · " + mTxt + (p.edited ? " [Editado]" : "");
-      pOut += "<div style='font-size:0.76rem; color:#9ca3af;'>" + esc(p.date) + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + esc(p.note) : "") + "</div>";
-      pOut += "</div>";
-      pOut += "<button type='button' class='btn-sm' onclick="openPayModal('" + c.id + "', '" + p.id + "')">Editar</button>";
-      pOut += "</div>";
-    }
-    hist.innerHTML = pOut;
-  }
+      (function (p) {
+        var mTxt = p.mode === "SOLO_INTERES" ? "Solo interes" : (p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+        var row = document.createElement("div");
+        row.className = "pay-row";
+        var left = document.createElement("div");
+        var strong = document.createElement("strong");
+        strong.textContent = fmtMoney(p.amount) + " - " + mTxt + (p.edited ? " [Editado]" : "");
+        var sub = document.createElement("div");
+        sub.style.fontSize = "0.76rem";
+        sub.style.color = "#9ca3af";
+        sub.textContent = (p.date || "") + " - Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " - " + p.note : "");
+        left.appendChild(strong);
+        left.appendChild(sub);
 
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-sm";
+        editBtn.textContent = "Editar";
+        editBtn.addEventListener("click", function () { openPayModal(c.id, p.id); });
+
+        row.appendChild(left);
+        row.appendChild(editBtn);
+        hist.appendChild(row);
+      })(pays[i]);
+    }
+  }
   openBox("modalDetail");
 }
 
@@ -1182,7 +788,6 @@ function openPayModal(cid, pid) {
   var c = getClient(cid);
   if (!c) return;
   var st = calcClient(c);
-
   document.getElementById("payForm").style.display = "block";
   document.getElementById("recBox").style.display = "none";
   document.getElementById("payCid").value = cid;
@@ -1230,17 +835,11 @@ function savePay(ev) {
   var amt = parseFloat(document.getElementById("payAmt").value) || 0;
   var dt = document.getElementById("payDt").value || todayIso();
   var note = document.getElementById("payNote").value.trim();
+  var iApp = 0, cApp = 0;
 
-  var iApp = 0;
-  var cApp = 0;
-
-  if (mode === "SOLO_INTERES") {
-    iApp = amt;
-    cApp = 0;
-  } else if (mode === "SOLO_CAPITAL") {
-    iApp = 0;
-    cApp = amt;
-  } else {
+  if (mode === "SOLO_INTERES") { iApp = amt; cApp = 0; }
+  else if (mode === "SOLO_CAPITAL") { iApp = 0; cApp = amt; }
+  else {
     var reqI = parseFloat(document.getElementById("payInt").value) || 0;
     if (reqI < 0) reqI = 0;
     if (reqI > amt) reqI = amt;
@@ -1249,30 +848,19 @@ function savePay(ev) {
   }
 
   if (!Array.isArray(c.payments)) c.payments = [];
-
   if (pid) {
     for (var i = 0; i < c.payments.length; i++) {
       if (c.payments[i].id === pid) {
-        c.payments[i].mode = mode;
-        c.payments[i].amount = amt;
-        c.payments[i].interestApplied = iApp;
-        c.payments[i].capitalApplied = cApp;
-        c.payments[i].date = dt;
-        c.payments[i].note = note;
-        c.payments[i].edited = true;
+        c.payments[i].mode = mode; c.payments[i].amount = amt;
+        c.payments[i].interestApplied = iApp; c.payments[i].capitalApplied = cApp;
+        c.payments[i].date = dt; c.payments[i].note = note; c.payments[i].edited = true;
         break;
       }
     }
   } else {
     c.payments.push({
-      id: uid(),
-      mode: mode,
-      amount: amt,
-      interestApplied: iApp,
-      capitalApplied: cApp,
-      date: dt,
-      note: note,
-      edited: false
+      id: uid(), mode: mode, amount: amt, interestApplied: iApp,
+      capitalApplied: cApp, date: dt, note: note, edited: false
     });
   }
 
@@ -1283,11 +871,10 @@ function savePay(ev) {
   var stAfter = calcClient(c);
   document.getElementById("rcName").textContent = c.name;
   document.getElementById("rcDate").textContent = dt;
-  document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+  document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interes" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
   document.getElementById("rcInt").textContent = fmtMoney(iApp);
   document.getElementById("rcCap").textContent = fmtMoney(cApp);
   document.getElementById("rcRem").textContent = fmtMoney(stAfter.remaining);
-
   document.getElementById("payForm").style.display = "none";
   document.getElementById("recBox").style.display = "block";
 }
@@ -1297,15 +884,12 @@ function copyReceipt() {
     "RECIBO - CrediControl LISCANO",
     "Cliente: " + document.getElementById("rcName").textContent,
     "Fecha: " + document.getElementById("rcDate").textContent,
-    "Aplicación: " + document.getElementById("rcMode").textContent,
-    "Interés ($): " + document.getElementById("rcInt").textContent,
+    "Aplicacion: " + document.getElementById("rcMode").textContent,
+    "Interes ($): " + document.getElementById("rcInt").textContent,
     "Capital descontado ($): " + document.getElementById("rcCap").textContent,
     "Capital restante ($): " + document.getElementById("rcRem").textContent
-  ].join("
-");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt);
-  }
+  ].join("\n");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
   showToast("Recibo copiado");
 }
 
@@ -1331,54 +915,34 @@ function drawFinance() {
 
 function checkPin() {
   var val = document.getElementById("pinField").value.trim();
-  if (val === appData.config.pin) {
-    finUnlocked = true;
-    drawFinance();
-  } else {
-    document.getElementById("pinMsg").style.display = "block";
-  }
+  if (val === appData.config.pin) { finUnlocked = true; drawFinance(); }
+  else document.getElementById("pinMsg").style.display = "block";
 }
 
-function lockPin() {
-  finUnlocked = false;
-  drawFinance();
-}
+function lockPin() { finUnlocked = false; drawFinance(); }
 
 function renderFinanceNumbers() {
-  var activeCap = 0;
-  var earnedInt = 0;
-  var recCap = 0;
-  var initCap = 0;
-  var moraCount = 0;
-  var soloCount = 0;
-
+  var activeCap = 0, earnedInt = 0, recCap = 0, initCap = 0, moraCount = 0, soloCount = 0;
   for (var i = 0; i < appData.clients.length; i++) {
     var st = calcClient(appData.clients[i]);
-    activeCap += st.remaining;
-    earnedInt += st.intPaid;
-    recCap += st.capPaid;
-    initCap += st.initial;
+    activeCap += st.remaining; earnedInt += st.intPaid;
+    recCap += st.capPaid; initCap += st.initial;
     if (st.inMora) moraCount += 1;
     if (st.isSoloInt) soloCount += 1;
   }
-
   document.getElementById("finKpis").innerHTML =
     "<div class='kpi'><small>Capital activo ($)</small><strong>" + fmtMoney(activeCap) + "</strong></div>" +
     "<div class='kpi'><small>Intereses cobrados ($)</small><strong style='color:#34d399;'>" + fmtMoney(earnedInt) + "</strong></div>" +
     "<div class='kpi'><small>Capital recuperado ($)</small><strong>" + fmtMoney(recCap) + "</strong></div>" +
     "<div class='kpi'><small>Capital inicial ($)</small><strong>" + fmtMoney(initCap) + "</strong></div>";
-
-  document.getElementById("finExtra").textContent =
-    "Morosos: " + moraCount + " · Solo interés: " + soloCount;
+  document.getElementById("finExtra").textContent = "Morosos: " + moraCount + " - Solo interes: " + soloCount;
 }
 
 function drawSettings() {
   document.getElementById("graceDays").value = appData.config.graceDays || 14;
   document.getElementById("cloudUrlField").value = appData.config.cloudUrl || "";
   document.getElementById("autoSyncField").checked = !!appData.config.autoSync;
-  document.getElementById("pinStatusText").textContent = appData.config.pin
-    ? "PIN configurado."
-    : "Sin PIN configurado.";
+  document.getElementById("pinStatusText").textContent = appData.config.pin ? "PIN configurado." : "Sin PIN configurado.";
   updateCloudBadge();
 }
 
@@ -1388,14 +952,13 @@ function saveGrace() {
   appData.config.graceDays = d;
   saveStore(true);
   drawClients();
-  showToast("Días de mora guardados");
+  showToast("Dias de mora guardados");
 }
 
 function updateCloudBadge() {
   var lbl = document.getElementById("cloudStatusLabel");
   var note = document.getElementById("cloudNote");
   var dot = document.getElementById("cloudDot");
-
   if (!appData.config.cloudUrl) {
     lbl.textContent = "No sincronizado con la nube";
     if (dot) dot.classList.remove("ok");
@@ -1403,14 +966,14 @@ function updateCloudBadge() {
     return;
   }
   if (appData.config.lastSync) {
-    var msg = "Último respaldo en la nube: " + appData.config.lastSync;
+    var msg = "Ultimo respaldo en la nube: " + appData.config.lastSync;
     lbl.textContent = msg;
     if (dot) dot.classList.add("ok");
     if (note) note.textContent = msg;
   } else {
     lbl.textContent = "No sincronizado con la nube";
     if (dot) dot.classList.remove("ok");
-    if (note) note.textContent = "URL guardada. Aún no se ha sincronizado.";
+    if (note) note.textContent = "URL guardada. Aun no se ha sincronizado.";
   }
 }
 
@@ -1418,24 +981,16 @@ function saveCloud() {
   appData.config.cloudUrl = document.getElementById("cloudUrlField").value.trim();
   appData.config.autoSync = document.getElementById("autoSyncField").checked;
   saveStore(false);
-  showToast("Configuración de nube guardada");
+  showToast("Configuracion de nube guardada");
 }
 
 function syncCloud(silent) {
   var u = (appData.config.cloudUrl || "").trim();
-  if (!u) {
-    if (!silent) showToast("Pon primero la URL de la nube");
-    return;
-  }
+  if (!u) { if (!silent) showToast("Pon primero la URL de la nube"); return; }
   fetch(u, {
-    method: "POST",
-    mode: "no-cors",
+    method: "POST", mode: "no-cors",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      app: "CrediControl LISCANO",
-      date: new Date().toISOString(),
-      clients: appData.clients
-    })
+    body: JSON.stringify({ app: "CrediControl LISCANO", date: new Date().toISOString(), clients: appData.clients })
   }).then(function () {
     var now = new Date();
     appData.config.lastSync = now.toLocaleDateString() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -1448,10 +1003,7 @@ function syncCloud(silent) {
 
 function setPin() {
   var p = document.getElementById("newPinField").value.trim();
-  if (p.length < 4) {
-    showToast("El PIN debe tener al menos 4 caracteres");
-    return;
-  }
+  if (p.length < 4) { showToast("El PIN debe tener al menos 4 caracteres"); return; }
   appData.config.pin = p;
   finUnlocked = false;
   document.getElementById("newPinField").value = "";
@@ -1488,10 +1040,7 @@ function importJson(ev) {
   r.onload = function (e) {
     try {
       var parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.clients)) {
-        showToast("Archivo JSON no válido");
-        return;
-      }
+      if (!parsed || !Array.isArray(parsed.clients)) { showToast("Archivo JSON no valido"); return; }
       appData.clients = parsed.clients;
       if (parsed.config) {
         appData.config.cloudUrl = parsed.config.cloudUrl || appData.config.cloudUrl;
@@ -1504,23 +1053,47 @@ function importJson(ev) {
       drawClients();
       drawSettings();
       showToast("Respaldo importado");
-    } catch (err) {
-      showToast("Error al leer JSON");
-    }
+    } catch (err) { showToast("Error al leer JSON"); }
   };
   r.readAsText(f);
   ev.target.value = "";
 }
 
-function esc(s) {
-  return String(s || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function bindEvents() {
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  for (var i = 0; i < tabBtns.length; i++) {
+    (function (b) { b.addEventListener("click", function () { goTab(b.getAttribute("data-tab")); }); })(tabBtns[i]);
+  }
+  var closeBtns = document.querySelectorAll("[data-close]");
+  for (var j = 0; j < closeBtns.length; j++) {
+    (function (cb) { cb.addEventListener("click", function () { closeBox(cb.getAttribute("data-close")); }); })(closeBtns[j]);
+  }
+  document.getElementById("qInput").addEventListener("input", drawClients);
+  document.getElementById("typeSelect").addEventListener("change", drawClients);
+  document.getElementById("stateSelect").addEventListener("change", drawClients);
+  document.getElementById("btnNewRecord").addEventListener("click", openRecordModal);
+  document.getElementById("recordForm").addEventListener("submit", saveRecord);
+  document.getElementById("btnAddPayment").addEventListener("click", function () { openPayModal(currentClientId, null); });
+  document.getElementById("btnEditClient").addEventListener("click", editCurrentClient);
+  document.getElementById("btnDeleteClient").addEventListener("click", deleteCurrentClient);
+  document.getElementById("payMode").addEventListener("change", togglePayInt);
+  document.getElementById("payForm").addEventListener("submit", savePay);
+  document.getElementById("btnCopyReceipt").addEventListener("click", copyReceipt);
+  document.getElementById("btnDoneReceipt").addEventListener("click", doneReceipt);
+  document.getElementById("btnUnlockPin").addEventListener("click", checkPin);
+  document.getElementById("btnLockPin").addEventListener("click", lockPin);
+  document.getElementById("btnSaveGrace").addEventListener("click", saveGrace);
+  document.getElementById("btnSaveCloud").addEventListener("click", saveCloud);
+  document.getElementById("btnSyncCloud").addEventListener("click", function () { syncCloud(false); });
+  document.getElementById("btnSetPin").addEventListener("click", setPin);
+  document.getElementById("btnClearPin").addEventListener("click", clearPin);
+  document.getElementById("btnExportJson").addEventListener("click", exportJson);
+  document.getElementById("btnImportTrigger").addEventListener("click", function () { document.getElementById("importFile").click(); });
+  document.getElementById("importFile").addEventListener("change", importJson);
 }
 
 loadStore();
+bindEvents();
 updateCloudBadge();
 drawClients();
 </script>
