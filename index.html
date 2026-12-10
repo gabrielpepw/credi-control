@@ -660,18 +660,28 @@
     if (!raw || typeof raw !== "object") return null;
     var name = String(raw.name || raw.nombre || raw.cliente || "").trim();
     if (!name) return null;
-    var cap = Number(raw.capital !== undefined ? raw.capital : (raw.monto !== undefined ? raw.monto : (raw.saldo || 0)));
+    var cap = Number(
+      raw.capital !== undefined ? raw.capital :
+      (raw.capitalRemaining !== undefined ? raw.capitalRemaining :
+      (raw.financedCapital !== undefined ? raw.financedCapital :
+      (raw.price !== undefined ? raw.price :
+      (raw.monto !== undefined ? raw.monto : (raw.saldo || 0)))))
+    );
     if (isNaN(cap) || cap < 0) cap = 0;
     var intDollar = Number(
       raw.interestDollar !== undefined ? raw.interestDollar :
       (raw.interesDollar !== undefined ? raw.interesDollar :
-      (raw.cuotaSemanal !== undefined ? raw.cuotaSemanal : 7))
+      (raw.weeklyFee !== undefined ? raw.weeklyFee :
+      (raw.cuotaSemanal !== undefined ? raw.cuotaSemanal : 7)))
     );
     if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
 
-    var opType = String(raw.opType || raw.tipo || "PRESTAMO").toUpperCase();
-    if (opType.indexOf("ART") !== -1) opType = "ARTEFACTO";
-    else opType = "PRESTAMO";
+    var opType = String(raw.opType || raw.tipo || "").toUpperCase();
+    if (opType.indexOf("ART") !== -1 || raw.category || raw.model || raw.price !== undefined || raw.financedCapital !== undefined) {
+      opType = "ARTEFACTO";
+    } else {
+      opType = "PRESTAMO";
+    }
 
     var pays = [];
     var rawPays = Array.isArray(raw.payments) ? raw.payments : (Array.isArray(raw.abonos) ? raw.abonos : []);
@@ -705,7 +715,7 @@
       capital: cap,
       interestDollar: intDollar,
       frequency: (String(raw.frequency || raw.frecuencia || "SEMANAL").toUpperCase().indexOf("QUIN") !== -1) ? "QUINCENAL" : "SEMANAL",
-      startDate: raw.startDate || raw.fechaInicio || todayIso(),
+      startDate: raw.startDate || raw.fechaInicio || raw.deliveryDate || todayIso(),
       notes: String(raw.notes || raw.notas || "").trim(),
       payments: pays
     };
