@@ -5,15 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CrediControl LISCANO</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
       background: radial-gradient(circle at top right, #172554 0%, #090d1a 48%, #060913 100%);
       color: #f8fafc;
       min-height: 100vh;
       padding: 14px;
-      padding-bottom: 56px;
+      padding-bottom: 64px;
     }
-    .wrap { max-width: 940px; margin: 0 auto; }
+
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+    }
 
     .top-box {
       background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f766e 135%);
@@ -23,15 +33,25 @@
       margin-bottom: 14px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
+
+    .top-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
     .top-title {
       font-size: 1.38rem;
       font-weight: 900;
       letter-spacing: 0.2px;
-      margin-bottom: 6px;
       background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 65%, #99f6e4 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+
     .cloud-bar {
       display: inline-flex;
       align-items: center;
@@ -44,10 +64,25 @@
       border-radius: 999px;
       margin-bottom: 12px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.7); }
-    .dot.ok { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
 
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+    }
+    .dot.ok {
+      background: #10b981;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.7);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
     button {
       background: rgba(30, 41, 59, 0.92);
       color: #f8fafc;
@@ -59,8 +94,13 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    button:hover { background: #334155; border-color: #64748b; }
-    button:active { transform: scale(0.98); }
+    button:hover {
+      background: #334155;
+      border-color: #64748b;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
 
     .tab-btn.active {
       background: linear-gradient(135deg, #ffffff 0%, #e0e7ff 100%);
@@ -68,13 +108,16 @@
       border-color: #ffffff;
       box-shadow: 0 4px 14px rgba(255, 255, 255, 0.22);
     }
+
     .btn-primary {
       background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
       border-color: #818cf8;
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
     }
-    .btn-primary:hover { background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%); }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca 0%, #4f46e5 100%);
+    }
 
     .btn-teal {
       background: linear-gradient(135deg, #0d9488 0%, #14b8a6 100%);
@@ -82,7 +125,9 @@
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(13, 148, 136, 0.32);
     }
-    .btn-teal:hover { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); }
+    .btn-teal:hover {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+    }
 
     .btn-wa {
       background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
@@ -90,15 +135,39 @@
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(22, 163, 74, 0.32);
     }
-    .btn-wa:hover { background: linear-gradient(135deg, #166534 0%, #15803d 100%); }
+    .btn-wa:hover {
+      background: linear-gradient(135deg, #166534 0%, #15803d 100%);
+    }
+
+    .btn-mora-alert {
+      background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%);
+      border-color: #f87171;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.38);
+    }
+    .btn-mora-alert:hover {
+      background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 100%);
+    }
+    .btn-mora-alert.zero {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: #475569;
+      color: #cbd5e1;
+      box-shadow: none;
+    }
 
     .btn-rose {
       background: rgba(127, 29, 29, 0.65);
       border-color: #f43f5e;
       color: #fecdd3;
     }
-    .btn-rose:hover { background: rgba(159, 18, 57, 0.85); }
-    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+    .btn-rose:hover {
+      background: rgba(159, 18, 57, 0.85);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.78rem;
+    }
 
     .card {
       background: rgba(17, 24, 39, 0.92);
@@ -108,7 +177,44 @@
       margin-bottom: 14px;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
     }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+
+    .quick-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      font-size: 0.79rem;
+      border-radius: 999px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    .pill-btn:hover {
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+    .pill-btn.active {
+      background: #4f46e5;
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+    .pill-btn.mora-pill.active {
+      background: #dc2626;
+      border-color: #f87171;
+      color: #ffffff;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
     input, select, textarea {
       background: #0f172a;
       color: #f8fafc;
@@ -122,10 +228,20 @@
       border-color: #818cf8;
       box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.2);
     }
-    input::placeholder, textarea::placeholder { color: #94a3b8; }
-    .filters input { flex: 1; min-width: 180px; }
+    input::placeholder, textarea::placeholder {
+      color: #94a3b8;
+    }
+    .filters input {
+      flex: 1;
+      min-width: 180px;
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 12px;
+    }
+
     .item-card {
       background: linear-gradient(160deg, #1e293b 0%, #111827 100%);
       border: 1px solid #334155;
@@ -135,15 +251,31 @@
       cursor: pointer;
       transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .item-card.artefacto { border-left-color: #14b8a6; }
-    .item-card.mora { border-color: #ef4444; border-left: 4px solid #ef4444; }
+    .item-card.artefacto {
+      border-left-color: #14b8a6;
+    }
+    .item-card.mora {
+      border-color: #ef4444;
+      border-left: 4px solid #ef4444;
+    }
     .item-card:hover {
       transform: translateY(-2px);
       border-color: #64748b;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .card-name { font-size: 1.04rem; font-weight: 800; padding: 2px 7px; border-radius: 7px; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-name {
+      font-size: 1.04rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+    }
     .solo-int {
       background: rgba(245, 158, 11, 0.22);
       color: #fde68a;
@@ -175,9 +307,29 @@
       color: #99f6e4;
       border-color: rgba(45, 212, 191, 0.35);
     }
-    .sub { font-size: 0.81rem; color: #cbd5e1; margin-top: 5px; }
-    .pending { font-size: 1.26rem; font-weight: 900; margin-top: 10px; color: #ffffff; }
-    .pending span { font-size: 0.78rem; font-weight: 500; color: #94a3b8; }
+
+    .sub {
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
+    .addr-line {
+      font-size: 0.76rem;
+      color: #94a3b8;
+      margin-top: 3px;
+    }
+    .pending {
+      font-size: 1.26rem;
+      font-weight: 900;
+      margin-top: 10px;
+      color: #ffffff;
+    }
+    .pending span {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #94a3b8;
+    }
+
     .foot {
       display: flex;
       justify-content: space-between;
@@ -200,18 +352,22 @@
       padding: 12px;
       z-index: 200;
     }
-    .modal-bg.open { display: flex; }
+    .modal-bg.open {
+      display: flex;
+    }
+
     .modal {
       background: #111827;
       border: 1px solid #334155;
       border-radius: 16px;
       width: 100%;
-      max-width: 570px;
+      max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 16px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
+
     .modal-top {
       display: flex;
       justify-content: space-between;
@@ -220,24 +376,59 @@
       margin-bottom: 12px;
       border-bottom: 1px solid #1f2937;
     }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: #e2e8f0; margin-bottom: 4px; }
-    .field input, .field select, .field textarea { width: 100%; }
-    .hint { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; }
 
-    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 520px) { .row2 { grid-template-columns: 1fr; } }
+    .field {
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+    }
+    .hint {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
 
-    .sum3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    @media (max-width: 480px) { .sum3 { grid-template-columns: 1fr; } }
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .row2 { grid-template-columns: 1fr; }
+    }
+
+    .sum3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 480px) {
+      .sum3 { grid-template-columns: 1fr; }
+    }
+
     .stat-box {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 11px;
       padding: 9px;
     }
-    .stat-box small { display: block; font-size: 0.74rem; color: #94a3b8; }
-    .stat-box strong { font-size: 1.04rem; }
+    .stat-box small {
+      display: block;
+      font-size: 0.74rem;
+      color: #94a3b8;
+    }
+    .stat-box strong {
+      font-size: 1.04rem;
+    }
 
     .alert-amber {
       background: rgba(245, 158, 11, 0.16);
@@ -277,7 +468,15 @@
       padding: 12px;
       margin: 10px 0;
     }
-    .bar { height: 11px; background: #090d1a; border-radius: 999px; overflow: hidden; display: flex; margin: 7px 0; }
+
+    .bar {
+      height: 11px;
+      background: #090d1a;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin: 7px 0;
+    }
     .bar-c { background: #6366f1; height: 100%; }
     .bar-i { background: #f59e0b; height: 100%; }
 
@@ -290,13 +489,40 @@
       gap: 8px;
       font-size: 0.84rem;
     }
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
-    .kpi { background: #1e293b; border: 1px solid #334155; border-radius: 11px; padding: 11px; }
-    .kpi small { display: block; font-size: 0.75rem; color: #94a3b8; }
-    .kpi strong { font-size: 1.2rem; color: #a5b4fc; }
 
-    .receipt { background: #1e293b; border: 1px dashed #64748b; border-radius: 11px; padding: 12px; font-size: 0.86rem; }
-    .receipt p { margin-bottom: 5px; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 11px;
+      padding: 11px;
+    }
+    .kpi small {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .kpi strong {
+      font-size: 1.2rem;
+      color: #a5b4fc;
+    }
+
+    .receipt {
+      background: #1e293b;
+      border: 1px dashed #64748b;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 0.86rem;
+    }
+    .receipt p {
+      margin-bottom: 5px;
+    }
 
     .toast {
       position: fixed;
@@ -314,6 +540,7 @@
       display: none;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
     }
+
     .js-err {
       background: #450a0a;
       border: 1px solid #ef4444;
@@ -331,7 +558,10 @@
   <div id="jsErrorBox" class="js-err"></div>
 
   <div class="top-box">
-    <div class="top-title">CrediControl LISCANO</div>
+    <div class="top-head">
+      <div class="top-title">CrediControl LISCANO</div>
+      <button type="button" id="btnMoraNotify" class="btn-mora-alert btn-sm zero">0 en mora</button>
+    </div>
     <div class="cloud-bar">
       <span id="cloudDot" class="dot"></span>
       <span id="cloudStatusLabel">No sincronizado con la nube</span>
@@ -346,8 +576,17 @@
   <!-- CLIENTES -->
   <div id="view-clientes" class="view">
     <div class="card">
+      <div class="quick-pills" id="quickPills">
+        <button type="button" class="pill-btn active" data-quick="ACTIVE">Activos</button>
+        <button type="button" class="pill-btn mora-pill" data-quick="MORA">Morosos (por atraso)</button>
+        <button type="button" class="pill-btn" data-quick="INTEREST_ONLY">Solo interés</button>
+        <button type="button" class="pill-btn" data-quick="ARTEFACTO">Artefactos</button>
+        <button type="button" class="pill-btn" data-quick="PRESTAMO">Préstamos</button>
+        <button type="button" class="pill-btn" data-quick="PAID">Saldados</button>
+      </div>
+
       <div class="filters">
-        <input type="text" id="qInput" placeholder="Buscar nombre, teléfono, categoría o modelo..." />
+        <input type="text" id="qInput" placeholder="Buscar nombre, teléfono, dirección o modelo..." />
         <select id="typeSelect">
           <option value="ALL">Todo tipo</option>
           <option value="PRESTAMO">Préstamo / Microcrédito</option>
@@ -444,8 +683,9 @@
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button type="button" id="btnExportJson">Exportar JSON</button>
         <button type="button" id="btnImportTrigger">Importar JSON</button>
-        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" />
+        <input type="file" id="importFile" accept="*/*" style="display:none;" />
       </div>
+      <p id="importStatusMsg" class="hint" style="margin-top:8px;"></p>
     </div>
   </div>
 </div>
@@ -470,6 +710,11 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="recAddress">Dirección del cliente</label>
+        <input type="text" id="recAddress" placeholder="Sector, calle, casa o punto de referencia" />
+      </div>
+
       <div class="row2">
         <div class="field">
           <label for="recType">Tipo *</label>
@@ -487,7 +732,7 @@
         </div>
       </div>
 
-      <!-- CAMPOS ESPECÍFICOS DE ARTEFACTO -->
+      <!-- ARTEFACTO -->
       <div id="artefactoFields" style="display:none;">
         <div class="row2">
           <div class="field">
@@ -520,7 +765,7 @@
         </div>
       </div>
 
-      <!-- CAMPOS DE PRÉSTAMO / MICROCRÉDITO -->
+      <!-- PRÉSTAMO -->
       <div id="prestamoFields">
         <div class="row2">
           <div class="field">
@@ -564,6 +809,7 @@
       <div>
         <h2 id="detName" style="font-size:1.1rem;">Cliente</h2>
         <div id="detInfo" style="font-size:0.78rem; color:#94a3b8;"></div>
+        <div id="detAddr" style="font-size:0.78rem; color:#cbd5e1; margin-top:2px;"></div>
       </div>
       <button type="button" class="btn-sm" data-close="modalDetail">Cerrar</button>
     </div>
@@ -603,7 +849,7 @@
         <div id="barInt" class="bar-i" style="width:0%;"></div>
       </div>
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:0.78rem; font-weight:700;">
-        <span id="txtCapPaid">Saldo abonado: $0.00 (0%)</span>
+        <span id="txtCapPaid">Abonado a saldo: $0.00 (0%)</span>
         <span id="txtIntPaid">Intereses pagados: $0.00</span>
       </div>
       <p id="txtSummary" style="font-size:0.82rem; margin-top:6px;"></p>
@@ -614,16 +860,26 @@
   </div>
 </div>
 
-<!-- MODAL WHATSAPP -->
+<!-- MODAL WHATSAPP CON PLANTILLAS -->
 <div id="modalWa" class="modal-bg">
-  <div class="modal" style="max-width:450px;">
+  <div class="modal" style="max-width:470px;">
     <div class="modal-top">
-      <h2 style="font-size:1.06rem;">Mensaje por WhatsApp</h2>
+      <h2 style="font-size:1.06rem;">Recordatorio por WhatsApp</h2>
       <button type="button" class="btn-sm" data-close="modalWa">Cerrar</button>
     </div>
     <div class="field">
       <label for="waPhoneInput">Número de teléfono</label>
       <input type="text" id="waPhoneInput" placeholder="Ej. 04141234567" />
+    </div>
+    <div class="field">
+      <label for="waTemplateSelect">Plantilla según situación</label>
+      <select id="waTemplateSelect">
+        <option value="AUTO">Automática según estado actual</option>
+        <option value="ACTIVO">Activo (recordatorio de cuota/interés)</option>
+        <option value="MORA">En mora (aviso de atraso)</option>
+        <option value="SOLO_INTERES">Solo interés (invitación a abonar a saldo)</option>
+        <option value="SALDADO">Saldado (agradecimiento y cierre)</option>
+      </select>
     </div>
     <div class="field">
       <label for="waMsgInput">Mensaje</label>
@@ -636,9 +892,9 @@
   </div>
 </div>
 
-<!-- MODAL ABONO + RECIBO -->
+<!-- MODAL ABONO + METODO/CONFIRMACION + RECIBO -->
 <div id="modalPay" class="modal-bg">
-  <div class="modal" style="max-width:440px;">
+  <div class="modal" style="max-width:450px;">
     <div class="modal-top">
       <h2 id="payModalTitle" style="font-size:1.06rem;">Registrar abono</h2>
       <button type="button" class="btn-sm" data-close="modalPay">Cerrar</button>
@@ -648,13 +904,27 @@
       <input type="hidden" id="payCid" />
       <input type="hidden" id="payPid" />
 
-      <div class="field">
-        <label for="payMode">Aplicación *</label>
-        <select id="payMode">
-          <option value="MIXTO">Mixto (interés y capital)</option>
-          <option value="SOLO_INTERES">Solo interés</option>
-          <option value="SOLO_CAPITAL">Solo capital</option>
-        </select>
+      <div id="payLimitWarning" class="alert-amber" style="display:none;"></div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="payMode">Aplicación *</label>
+          <select id="payMode">
+            <option value="MIXTO">Mixto (interés y capital)</option>
+            <option value="SOLO_INTERES">Solo interés</option>
+            <option value="SOLO_CAPITAL">Solo capital</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="payMethod">Método de pago *</label>
+          <select id="payMethod">
+            <option value="Divisas ($)">Divisas ($)</option>
+            <option value="Pago Móvil">Pago Móvil</option>
+            <option value="Zelle">Zelle</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
       </div>
 
       <div class="row2">
@@ -668,14 +938,20 @@
         </div>
       </div>
 
-      <div class="field" id="payIntBox">
-        <label for="payInt">Monto a interés ($)</label>
-        <input type="number" id="payInt" step="0.01" min="0" />
+      <div class="row2">
+        <div class="field" id="payIntBox">
+          <label for="payInt">Monto a interés ($)</label>
+          <input type="number" id="payInt" step="0.01" min="0" />
+        </div>
+        <div class="field">
+          <label for="payRef">Referencia / confirmación</label>
+          <input type="text" id="payRef" placeholder="Nro. referencia o confirmación" />
+        </div>
       </div>
 
       <div class="field">
-        <label for="payNote">Nota</label>
-        <input type="text" id="payNote" placeholder="Efectivo, transferencia..." />
+        <label for="payNote">Nota adicional</label>
+        <input type="text" id="payNote" placeholder="Observación breve..." />
       </div>
 
       <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -689,6 +965,8 @@
         <p style="font-weight:800; color:#a5b4fc;">RECIBO — CrediControl LISCANO</p>
         <p><strong>Cliente:</strong> <span id="rcName"></span></p>
         <p><strong>Fecha:</strong> <span id="rcDate"></span></p>
+        <p><strong>Método:</strong> <span id="rcMethod"></span></p>
+        <p><strong>Confirmación / Ref:</strong> <span id="rcRef"></span></p>
         <p><strong>Aplicación:</strong> <span id="rcMode"></span></p>
         <p><strong>Interés ($):</strong> <span id="rcInt"></span></p>
         <p><strong>Capital descontado ($):</strong> <span id="rcCap"></span></p>
@@ -713,7 +991,8 @@ window.addEventListener("error", function (e) {
   }
 });
 
-var STORAGE_KEY = "credicontrol_liscano_v3";
+var STORAGE_KEY = "credicontrol_liscano_v4";
+var LEGACY_KEYS = ["credicontrol_liscano_v3", "credicontrol_liscano_v2", "credicontrol_liscano_v1"];
 var memStore = "";
 var appData = {
   clients: [],
@@ -728,7 +1007,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = "block";
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(function () { el.style.display = "none"; }, 2400);
+  window._toastTimer = setTimeout(function () { el.style.display = "none"; }, 2600);
 }
 
 function todayIso() {
@@ -740,9 +1019,10 @@ function todayIso() {
 
 function daysBetween(dateStr) {
   if (!dateStr) return 999;
-  var parts = dateStr.split("-");
+  var parts = String(dateStr).split("-");
   if (parts.length !== 3) return 999;
   var d1 = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  if (isNaN(d1.getTime())) return 999;
   var now = new Date();
   var d2 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   var diff = Math.floor((d2.getTime() - d1.getTime()) / 86400000);
@@ -759,17 +1039,85 @@ function uid() {
   return "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
 }
 
+function normalizeClient(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  var name = String(raw.name || raw.nombre || raw.cliente || "").trim();
+  if (!name) return null;
+  var cap = Number(raw.capital !== undefined ? raw.capital : (raw.monto !== undefined ? raw.monto : (raw.saldo || 0)));
+  if (isNaN(cap) || cap < 0) cap = 0;
+  var intDollar = Number(
+    raw.interestDollar !== undefined ? raw.interestDollar :
+    (raw.interesDollar !== undefined ? raw.interesDollar :
+    (raw.cuotaSemanal !== undefined ? raw.cuotaSemanal : 7))
+  );
+  if (isNaN(intDollar) || intDollar < 0) intDollar = 7;
+
+  var opType = String(raw.opType || raw.tipo || "PRESTAMO").toUpperCase();
+  if (opType.indexOf("ART") !== -1) opType = "ARTEFACTO";
+  else opType = "PRESTAMO";
+
+  var pays = [];
+  var rawPays = Array.isArray(raw.payments) ? raw.payments : (Array.isArray(raw.abonos) ? raw.abonos : []);
+  for (var i = 0; i < rawPays.length; i++) {
+    var p = rawPays[i];
+    if (!p || typeof p !== "object") continue;
+    pays.push({
+      id: p.id || uid(),
+      mode: p.mode || "MIXTO",
+      method: p.method || p.metodo || "Divisas ($)",
+      ref: p.ref || p.referencia || "",
+      amount: Number(p.amount !== undefined ? p.amount : (p.monto || 0)) || 0,
+      interestApplied: Number(p.interestApplied !== undefined ? p.interestApplied : (p.interes || 0)) || 0,
+      capitalApplied: Number(p.capitalApplied !== undefined ? p.capitalApplied : (p.capital || 0)) || 0,
+      date: p.date || p.fecha || todayIso(),
+      note: p.note || p.nota || "",
+      edited: !!p.edited
+    });
+  }
+
+  return {
+    id: raw.id || uid(),
+    name: name,
+    phone: String(raw.phone || raw.telefono || "").trim(),
+    address: String(raw.address || raw.direccion || "").trim(),
+    opType: opType,
+    category: String(raw.category || raw.categoria || (opType === "ARTEFACTO" ? "Línea blanca: nevera, extractor" : "")),
+    model: String(raw.model || raw.modelo || "").trim(),
+    initialPayment: Number(raw.initialPayment !== undefined ? raw.initialPayment : (raw.inicial || 0)) || 0,
+    itemDesc: String(raw.itemDesc || raw.detalle || "").trim(),
+    capital: cap,
+    interestDollar: intDollar,
+    frequency: (String(raw.frequency || raw.frecuencia || "SEMANAL").toUpperCase().indexOf("QUIN") !== -1) ? "QUINCENAL" : "SEMANAL",
+    startDate: raw.startDate || raw.fechaInicio || todayIso(),
+    notes: String(raw.notes || raw.notas || "").trim(),
+    payments: pays
+  };
+}
+
 function loadStore() {
   var raw = memStore;
   try {
     var ls = window.localStorage.getItem(STORAGE_KEY);
     if (ls) raw = ls;
+    else {
+      for (var k = 0; k < LEGACY_KEYS.length; k++) {
+        var old = window.localStorage.getItem(LEGACY_KEYS[k]);
+        if (old) { raw = old; break; }
+      }
+    }
   } catch (e) {}
+
   if (!raw) return;
   try {
     var parsed = JSON.parse(raw);
-    if (parsed && Array.isArray(parsed.clients)) appData.clients = parsed.clients;
-    if (parsed && parsed.config) {
+    var srcList = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.clients) ? parsed.clients : []);
+    var cleaned = [];
+    for (var i = 0; i < srcList.length; i++) {
+      var nc = normalizeClient(srcList[i]);
+      if (nc) cleaned.push(nc);
+    }
+    appData.clients = cleaned;
+    if (parsed && !Array.isArray(parsed) && parsed.config) {
       appData.config.cloudUrl = parsed.config.cloudUrl || "";
       appData.config.autoSync = !!parsed.config.autoSync;
       appData.config.lastSync = parsed.config.lastSync || "";
@@ -784,6 +1132,7 @@ function saveStore(autoPush) {
   memStore = txt;
   try { window.localStorage.setItem(STORAGE_KEY, txt); } catch (e) {}
   updateCloudBadge();
+  updateMoraButton();
   if (autoPush && appData.config.autoSync && appData.config.cloudUrl) syncCloud(true);
 }
 
@@ -840,7 +1189,6 @@ function calcClient(c) {
   var remaining = initial - capPaid;
   if (remaining < 0) remaining = 0;
 
-  // Interés fijo en dólares por ciclo (por defecto $7)
   var cycleInt = (c.interestDollar !== undefined && c.interestDollar !== null && c.interestDollar !== "")
     ? (Number(c.interestDollar) || 0)
     : 7;
@@ -872,6 +1220,47 @@ function calcClient(c) {
   };
 }
 
+function getMoraCount() {
+  var cnt = 0;
+  for (var i = 0; i < appData.clients.length; i++) {
+    if (calcClient(appData.clients[i]).inMora) cnt += 1;
+  }
+  return cnt;
+}
+
+function updateMoraButton() {
+  var btn = document.getElementById("btnMoraNotify");
+  if (!btn) return;
+  var cnt = getMoraCount();
+  btn.textContent = cnt === 1 ? "1 en mora" : (cnt + " en mora");
+  if (cnt > 0) btn.classList.remove("zero");
+  else btn.classList.add("zero");
+}
+
+function applyQuickFilter(mode) {
+  goTab("clientes");
+  var typeSel = document.getElementById("typeSelect");
+  var stateSel = document.getElementById("stateSelect");
+
+  if (mode === "ARTEFACTO") {
+    typeSel.value = "ARTEFACTO";
+    stateSel.value = "ACTIVE";
+  } else if (mode === "PRESTAMO") {
+    typeSel.value = "PRESTAMO";
+    stateSel.value = "ACTIVE";
+  } else {
+    typeSel.value = "ALL";
+    stateSel.value = mode;
+  }
+
+  var pills = document.querySelectorAll(".pill-btn");
+  for (var i = 0; i < pills.length; i++) {
+    if (pills[i].getAttribute("data-quick") === mode) pills[i].classList.add("active");
+    else pills[i].classList.remove("active");
+  }
+  drawClients();
+}
+
 function drawClients() {
   var grid = document.getElementById("clientGrid");
   if (!grid) return;
@@ -882,9 +1271,11 @@ function drawClients() {
   var list = appData.clients.filter(function (c) {
     var st = calcClient(c);
     var summary = formatItemSummary(c).toLowerCase();
+    var addr = (c.address || "").toLowerCase();
     var matchQ = !q ||
       (c.name || "").toLowerCase().indexOf(q) !== -1 ||
       (c.phone || "").toLowerCase().indexOf(q) !== -1 ||
+      addr.indexOf(q) !== -1 ||
       summary.indexOf(q) !== -1;
     var matchType = (tFilter === "ALL") || (c.opType === tFilter);
     var matchState = true;
@@ -894,6 +1285,12 @@ function drawClients() {
     else if (sFilter === "PAID") matchState = st.remaining === 0;
     return matchQ && matchType && matchState;
   });
+
+  if (sFilter === "MORA") {
+    list.sort(function (a, b) {
+      return calcClient(b).daysLate - calcClient(a).daysLate;
+    });
+  }
 
   grid.innerHTML = "";
   if (list.length === 0) {
@@ -931,6 +1328,13 @@ function drawClients() {
       sub.className = "sub";
       sub.textContent = formatItemSummary(c) + (isArt ? " · Inicial: " + fmtMoney(st.initialDown) : "");
       card.appendChild(sub);
+
+      if (c.address) {
+        var addrEl = document.createElement("div");
+        addrEl.className = "addr-line";
+        addrEl.textContent = c.address;
+        card.appendChild(addrEl);
+      }
 
       if (st.inMora) {
         var badge = document.createElement("span");
@@ -987,6 +1391,7 @@ function openRecordModal() {
   document.getElementById("recId").value = "";
   document.getElementById("recName").value = "";
   document.getElementById("recPhone").value = "";
+  document.getElementById("recAddress").value = "";
   document.getElementById("recType").value = "PRESTAMO";
   document.getElementById("recFreq").value = "SEMANAL";
   document.getElementById("recCategory").value = "Línea blanca: nevera, extractor";
@@ -1010,6 +1415,7 @@ function editCurrentClient() {
   document.getElementById("recId").value = c.id;
   document.getElementById("recName").value = c.name || "";
   document.getElementById("recPhone").value = c.phone || "";
+  document.getElementById("recAddress").value = c.address || "";
   document.getElementById("recType").value = c.opType || "PRESTAMO";
   document.getElementById("recFreq").value = c.frequency || "SEMANAL";
   document.getElementById("recCategory").value = c.category || "Línea blanca: nevera, extractor";
@@ -1044,6 +1450,7 @@ function saveRecord(ev) {
   var payload = {
     name: document.getElementById("recName").value.trim(),
     phone: document.getElementById("recPhone").value.trim(),
+    address: document.getElementById("recAddress").value.trim(),
     opType: opType,
     category: isArt ? document.getElementById("recCategory").value : "",
     model: isArt ? document.getElementById("recModel").value.trim() : "",
@@ -1066,6 +1473,7 @@ function saveRecord(ev) {
     if (ex) {
       ex.name = payload.name;
       ex.phone = payload.phone;
+      ex.address = payload.address;
       ex.opType = payload.opType;
       ex.category = payload.category;
       ex.model = payload.model;
@@ -1082,6 +1490,7 @@ function saveRecord(ev) {
       id: uid(),
       name: payload.name,
       phone: payload.phone,
+      address: payload.address,
       opType: payload.opType,
       category: payload.category,
       model: payload.model,
@@ -1127,6 +1536,10 @@ function openDetail(id) {
     (isArt ? "Artefacto (" + formatItemSummary(c) + ")" : "Préstamo / Microcrédito") +
     " · " + (c.frequency === "QUINCENAL" ? "Quincenal" : "Semanal") +
     (c.phone ? " · " + c.phone : "");
+
+  var addrEl = document.getElementById("detAddr");
+  addrEl.textContent = c.address ? "Dirección: " + c.address : "";
+  addrEl.style.display = c.address ? "block" : "none";
 
   var mAlert = document.getElementById("detMoraAlert");
   if (st.inMora) {
@@ -1178,15 +1591,17 @@ function openDetail(id) {
     for (var i = 0; i < pays.length; i++) {
       (function (p) {
         var mTxt = p.mode === "SOLO_INTERES" ? "Solo interés" : (p.mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
+        var methodTxt = p.method || "Divisas ($)";
+        var refTxt = p.ref ? " · Ref: " + p.ref : "";
         var row = document.createElement("div");
         row.className = "pay-row";
         var left = document.createElement("div");
         var strong = document.createElement("strong");
-        strong.textContent = fmtMoney(p.amount) + " · " + mTxt + (p.edited ? " [Editado]" : "");
+        strong.textContent = fmtMoney(p.amount) + " · " + mTxt + " (" + methodTxt + ")" + (p.edited ? " [Editado]" : "");
         var sub = document.createElement("div");
         sub.style.fontSize = "0.76rem";
         sub.style.color = "#94a3b8";
-        sub.textContent = (p.date || "") + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + p.note : "");
+        sub.textContent = (p.date || "") + refTxt + " · Cap: " + fmtMoney(p.capitalApplied) + " | Int: " + fmtMoney(p.interestApplied) + (p.note ? " · " + p.note : "");
         left.appendChild(strong);
         left.appendChild(sub);
 
@@ -1206,17 +1621,51 @@ function openDetail(id) {
   openBox("modalDetail");
 }
 
+function buildWaTemplate(c, st, tplKey) {
+  var freqTxt = c.frequency === "QUINCENAL" ? "quincenal" : "semanal";
+  var itemTxt = formatItemSummary(c);
+  var key = tplKey;
+  if (key === "AUTO") {
+    if (st.remaining === 0) key = "SALDADO";
+    else if (st.inMora) key = "MORA";
+    else if (st.isSoloInt) key = "SOLO_INTERES";
+    else key = "ACTIVO";
+  }
+
+  if (key === "MORA") {
+    return "Hola " + c.name + ", te escribimos de CrediControl LISCANO. Notamos un retraso de " + st.daysLate +
+      " días en tu registro de " + itemTxt + ". Saldo pendiente: " + fmtMoney(st.remaining) +
+      " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ". ¿Coordinamos tu abono hoy?";
+  }
+  if (key === "SOLO_INTERES") {
+    return "Hola " + c.name + ", saludo de CrediControl LISCANO. Llevas " + st.streakLabel +
+      " cubriendo solo interés (" + fmtMoney(st.cycleInt) + " " + freqTxt + ") sobre " + itemTxt +
+      ". Saldo pendiente: " + fmtMoney(st.remaining) + ". Si deseas hacer un abono a capital, avísanos.";
+  }
+  if (key === "SALDADO") {
+    return "Hola " + c.name + ", te confirmamos de CrediControl LISCANO que tu registro de " + itemTxt +
+      " se encuentra saldado. ¡Gracias por tu cumplimiento!";
+  }
+  return "Hola " + c.name + ", recordatorio de CrediControl LISCANO sobre tu registro de " + itemTxt +
+    ". Saldo pendiente: " + fmtMoney(st.remaining) + " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ".";
+}
+
 function openWhatsAppModal() {
   var c = getClient(currentClientId);
   if (!c) return;
   var st = calcClient(c);
-  var freqTxt = c.frequency === "QUINCENAL" ? "quincenal" : "semanal";
-  var msg = "Hola " + c.name + ", te escribo de CrediControl LISCANO sobre tu registro (" + formatItemSummary(c) + "). " +
-    "Saldo pendiente: " + fmtMoney(st.remaining) + " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ".";
-
   document.getElementById("waPhoneInput").value = c.phone || "";
-  document.getElementById("waMsgInput").value = msg;
+  document.getElementById("waTemplateSelect").value = "AUTO";
+  document.getElementById("waMsgInput").value = buildWaTemplate(c, st, "AUTO");
   openBox("modalWa");
+}
+
+function onWaTemplateChange() {
+  var c = getClient(currentClientId);
+  if (!c) return;
+  var st = calcClient(c);
+  var sel = document.getElementById("waTemplateSelect").value;
+  document.getElementById("waMsgInput").value = buildWaTemplate(c, st, sel);
 }
 
 function sendWhatsAppNow() {
@@ -1226,13 +1675,24 @@ function sendWhatsAppNow() {
     showToast("Ingresa un número de teléfono");
     return;
   }
-  // Si el número en Venezuela empieza por 0 y tiene 11 dígitos, antepone 58
   if (rawPhone.length === 11 && rawPhone.charAt(0) === "0") {
     rawPhone = "58" + rawPhone.slice(1);
   }
   var url = "https://wa.me/" + rawPhone + "?text=" + encodeURIComponent(msg);
   window.open(url, "_blank", "noopener");
   closeBox("modalWa");
+}
+
+function getMaxCapitalAvailable(c, editingPayId) {
+  var initial = Number(c.capital) || 0;
+  var paidOthers = 0;
+  var pays = Array.isArray(c.payments) ? c.payments : [];
+  for (var i = 0; i < pays.length; i++) {
+    if (editingPayId && pays[i].id === editingPayId) continue;
+    paidOthers += (Number(pays[i].capitalApplied) || 0);
+  }
+  var maxCap = initial - paidOthers;
+  return maxCap < 0 ? 0 : maxCap;
 }
 
 function openPayModal(cid, pid) {
@@ -1244,6 +1704,11 @@ function openPayModal(cid, pid) {
   document.getElementById("payCid").value = cid;
   document.getElementById("payPid").value = pid || "";
 
+  var maxCap = getMaxCapitalAvailable(c, pid);
+  var warn = document.getElementById("payLimitWarning");
+  warn.style.display = "block";
+  warn.textContent = "Saldo máximo disponible para abonar a capital: " + fmtMoney(maxCap);
+
   if (pid && Array.isArray(c.payments)) {
     var found = null;
     for (var i = 0; i < c.payments.length; i++) {
@@ -1252,9 +1717,11 @@ function openPayModal(cid, pid) {
     if (found) {
       document.getElementById("payModalTitle").textContent = "Editar abono";
       document.getElementById("payMode").value = found.mode || "MIXTO";
+      document.getElementById("payMethod").value = found.method || "Divisas ($)";
       document.getElementById("payAmt").value = found.amount || 0;
       document.getElementById("payDt").value = found.date || todayIso();
       document.getElementById("payInt").value = found.interestApplied || 0;
+      document.getElementById("payRef").value = found.ref || "";
       document.getElementById("payNote").value = found.note || "";
       togglePayInt();
       openBox("modalPay");
@@ -1264,9 +1731,11 @@ function openPayModal(cid, pid) {
 
   document.getElementById("payModalTitle").textContent = "Registrar abono";
   document.getElementById("payMode").value = "MIXTO";
+  document.getElementById("payMethod").value = "Divisas ($)";
   document.getElementById("payAmt").value = "";
   document.getElementById("payDt").value = todayIso();
   document.getElementById("payInt").value = st.cycleInt.toFixed(2);
+  document.getElementById("payRef").value = "";
   document.getElementById("payNote").value = "";
   togglePayInt();
   openBox("modalPay");
@@ -1283,14 +1752,21 @@ function savePay(ev) {
   if (!c) return;
   var pid = document.getElementById("payPid").value;
   var mode = document.getElementById("payMode").value;
+  var method = document.getElementById("payMethod").value;
   var amt = parseFloat(document.getElementById("payAmt").value) || 0;
   var dt = document.getElementById("payDt").value || todayIso();
+  var ref = document.getElementById("payRef").value.trim();
   var note = document.getElementById("payNote").value.trim();
+
   var iApp = 0, cApp = 0;
 
-  if (mode === "SOLO_INTERES") { iApp = amt; cApp = 0; }
-  else if (mode === "SOLO_CAPITAL") { iApp = 0; cApp = amt; }
-  else {
+  if (mode === "SOLO_INTERES") {
+    iApp = amt;
+    cApp = 0;
+  } else if (mode === "SOLO_CAPITAL") {
+    iApp = 0;
+    cApp = amt;
+  } else {
     var reqI = parseFloat(document.getElementById("payInt").value) || 0;
     if (reqI < 0) reqI = 0;
     if (reqI > amt) reqI = amt;
@@ -1298,20 +1774,41 @@ function savePay(ev) {
     cApp = amt - reqI;
   }
 
+  var maxCap = getMaxCapitalAvailable(c, pid);
+  if (cApp > maxCap + 0.0001) {
+    showToast("El abono a capital (" + fmtMoney(cApp) + ") supera el saldo pendiente (" + fmtMoney(maxCap) + ")");
+    return;
+  }
+  if (cApp > maxCap) cApp = maxCap;
+
   if (!Array.isArray(c.payments)) c.payments = [];
   if (pid) {
     for (var i = 0; i < c.payments.length; i++) {
       if (c.payments[i].id === pid) {
-        c.payments[i].mode = mode; c.payments[i].amount = amt;
-        c.payments[i].interestApplied = iApp; c.payments[i].capitalApplied = cApp;
-        c.payments[i].date = dt; c.payments[i].note = note; c.payments[i].edited = true;
+        c.payments[i].mode = mode;
+        c.payments[i].method = method;
+        c.payments[i].ref = ref;
+        c.payments[i].amount = amt;
+        c.payments[i].interestApplied = iApp;
+        c.payments[i].capitalApplied = cApp;
+        c.payments[i].date = dt;
+        c.payments[i].note = note;
+        c.payments[i].edited = true;
         break;
       }
     }
   } else {
     c.payments.push({
-      id: uid(), mode: mode, amount: amt, interestApplied: iApp,
-      capitalApplied: cApp, date: dt, note: note, edited: false
+      id: uid(),
+      mode: mode,
+      method: method,
+      ref: ref,
+      amount: amt,
+      interestApplied: iApp,
+      capitalApplied: cApp,
+      date: dt,
+      note: note,
+      edited: false
     });
   }
 
@@ -1322,6 +1819,8 @@ function savePay(ev) {
   var stAfter = calcClient(c);
   document.getElementById("rcName").textContent = c.name;
   document.getElementById("rcDate").textContent = dt;
+  document.getElementById("rcMethod").textContent = method;
+  document.getElementById("rcRef").textContent = ref || "Sin referencia";
   document.getElementById("rcMode").textContent = mode === "SOLO_INTERES" ? "Solo interés" : (mode === "SOLO_CAPITAL" ? "Solo capital" : "Mixto");
   document.getElementById("rcInt").textContent = fmtMoney(iApp);
   document.getElementById("rcCap").textContent = fmtMoney(cApp);
@@ -1335,12 +1834,17 @@ function copyReceipt() {
     "RECIBO - CrediControl LISCANO",
     "Cliente: " + document.getElementById("rcName").textContent,
     "Fecha: " + document.getElementById("rcDate").textContent,
+    "Método: " + document.getElementById("rcMethod").textContent,
+    "Confirmación / Ref: " + document.getElementById("rcRef").textContent,
     "Aplicación: " + document.getElementById("rcMode").textContent,
     "Interés ($): " + document.getElementById("rcInt").textContent,
     "Capital descontado ($): " + document.getElementById("rcCap").textContent,
     "Saldo restante ($): " + document.getElementById("rcRem").textContent
   ].join("\n");
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(function () {});
+  }
   showToast("Recibo copiado");
 }
 
@@ -1376,8 +1880,10 @@ function renderFinanceNumbers() {
   var activeCap = 0, earnedInt = 0, recCap = 0, initCap = 0, moraCount = 0, soloCount = 0;
   for (var i = 0; i < appData.clients.length; i++) {
     var st = calcClient(appData.clients[i]);
-    activeCap += st.remaining; earnedInt += st.intPaid;
-    recCap += st.capPaid; initCap += st.initial;
+    activeCap += st.remaining;
+    earnedInt += st.intPaid;
+    recCap += st.capPaid;
+    initCap += st.initial;
     if (st.inMora) moraCount += 1;
     if (st.isSoloInt) soloCount += 1;
   }
@@ -1484,27 +1990,61 @@ function exportJson() {
   showToast("JSON exportado");
 }
 
+function setImportStatus(msg) {
+  var el = document.getElementById("importStatusMsg");
+  if (el) el.textContent = msg;
+  showToast(msg);
+}
+
 function importJson(ev) {
   var f = ev.target.files && ev.target.files[0];
-  if (!f) return;
+  if (!f) {
+    setImportStatus("No se seleccionó ningún archivo.");
+    return;
+  }
   var r = new FileReader();
   r.onload = function (e) {
     try {
-      var parsed = JSON.parse(e.target.result);
-      if (!parsed || !Array.isArray(parsed.clients)) { showToast("Archivo JSON no válido"); return; }
-      appData.clients = parsed.clients;
-      if (parsed.config) {
+      var txt = String(e.target.result || "").trim();
+      if (!txt) {
+        setImportStatus("El archivo está vacío.");
+        return;
+      }
+      var parsed = JSON.parse(txt);
+      var rawList = Array.isArray(parsed)
+        ? parsed
+        : (parsed && Array.isArray(parsed.clients) ? parsed.clients : (parsed && Array.isArray(parsed.clientes) ? parsed.clientes : null));
+
+      if (!rawList) {
+        setImportStatus("Formato JSON no reconocido (falta lista de clientes).");
+        return;
+      }
+
+      var importedClients = [];
+      for (var i = 0; i < rawList.length; i++) {
+        var nc = normalizeClient(rawList[i]);
+        if (nc) importedClients.push(nc);
+      }
+
+      appData.clients = importedClients;
+      if (parsed && !Array.isArray(parsed) && parsed.config) {
         appData.config.cloudUrl = parsed.config.cloudUrl || appData.config.cloudUrl;
         appData.config.autoSync = !!parsed.config.autoSync;
         appData.config.lastSync = parsed.config.lastSync || appData.config.lastSync;
         appData.config.pin = parsed.config.pin || "";
         appData.config.graceDays = Number(parsed.config.graceDays) > 0 ? Number(parsed.config.graceDays) : 14;
       }
+
       saveStore(true);
       drawClients();
       drawSettings();
-      showToast("Respaldo importado");
-    } catch (err) { showToast("Error al leer JSON"); }
+      setImportStatus("Respaldo importado: " + importedClients.length + " cliente(s).");
+    } catch (err) {
+      setImportStatus("Error al leer JSON: archivo dañado o formato inválido.");
+    }
+  };
+  r.onerror = function () {
+    setImportStatus("No se pudo leer el archivo seleccionado.");
   };
   r.readAsText(f);
   ev.target.value = "";
@@ -1515,10 +2055,25 @@ function bindEvents() {
   for (var i = 0; i < tabBtns.length; i++) {
     (function (b) { b.addEventListener("click", function () { goTab(b.getAttribute("data-tab")); }); })(tabBtns[i]);
   }
+
+  var quickBtns = document.querySelectorAll(".pill-btn");
+  for (var q = 0; q < quickBtns.length; q++) {
+    (function (qb) {
+      qb.addEventListener("click", function () {
+        applyQuickFilter(qb.getAttribute("data-quick"));
+      });
+    })(quickBtns[q]);
+  }
+
+  document.getElementById("btnMoraNotify").addEventListener("click", function () {
+    applyQuickFilter("MORA");
+  });
+
   var closeBtns = document.querySelectorAll("[data-close]");
   for (var j = 0; j < closeBtns.length; j++) {
     (function (cb) { cb.addEventListener("click", function () { closeBox(cb.getAttribute("data-close")); }); })(closeBtns[j]);
   }
+
   document.getElementById("qInput").addEventListener("input", drawClients);
   document.getElementById("typeSelect").addEventListener("change", drawClients);
   document.getElementById("stateSelect").addEventListener("change", drawClients);
@@ -1530,6 +2085,7 @@ function bindEvents() {
 
   document.getElementById("btnAddPayment").addEventListener("click", function () { openPayModal(currentClientId, null); });
   document.getElementById("btnWhatsApp").addEventListener("click", openWhatsAppModal);
+  document.getElementById("waTemplateSelect").addEventListener("change", onWaTemplateChange);
   document.getElementById("btnSendWaNow").addEventListener("click", sendWhatsAppNow);
   document.getElementById("btnEditClient").addEventListener("click", editCurrentClient);
   document.getElementById("btnDeleteClient").addEventListener("click", deleteCurrentClient);
@@ -1555,6 +2111,7 @@ function bindEvents() {
 loadStore();
 bindEvents();
 updateCloudBadge();
+updateMoraButton();
 drawClients();
 </script>
 </body>
