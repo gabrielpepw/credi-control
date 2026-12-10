@@ -1459,8 +1459,7 @@
       "Interés ($): " + document.getElementById("rcInt").textContent,
       "Capital descontado ($): " + document.getElementById("rcCap").textContent,
       "Saldo restante ($): " + document.getElementById("rcRem").textContent
-    ].join("
-");
+    ].join("\n");
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(txt).catch(function () {});
@@ -1747,4 +1746,4 @@
 })();
 </script>
 </body>
-  </html>
+        </html>
