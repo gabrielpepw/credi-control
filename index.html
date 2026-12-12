@@ -407,6 +407,12 @@
       </div>
 
       <div class="field">
+        <label for="recPriorMoraWeeks">Semanas de mora previas (antes de usar la app)</label>
+        <input type="number" id="recPriorMoraWeeks" step="1" min="0" value="0" />
+        <div class="hint">Si el cliente ya tenía semanas de atraso antes de registrarlo aquí, colócalas para sumarlas a su mora.</div>
+      </div>
+
+      <div class="field">
         <label for="recNotes">Notas</label>
         <textarea id="recNotes" rows="2"></textarea>
       </div>
@@ -717,6 +723,7 @@
       interestDollar: intDollar,
       frequency: (String(raw.frequency || raw.frecuencia || "SEMANAL").toUpperCase().indexOf("QUIN") !== -1) ? "QUINCENAL" : "SEMANAL",
       startDate: raw.startDate || raw.fechaInicio || raw.deliveryDate || todayIso(),
+      priorMoraWeeks: Math.max(0, parseInt(raw.priorMoraWeeks !== undefined ? raw.priorMoraWeeks : (raw.semanasMoraPrevias || 0), 10) || 0),
       notes: String(raw.notes || raw.notas || "").trim(),
       payments: pays
     };
@@ -823,9 +830,11 @@
     if (remaining === 0) cycleInt = 0;
 
     var isSoloInt = remaining > 0 && streak > 0;
-    var daysLate = daysBetween(lastPayDate);
+    var priorWeeks = Math.max(0, parseInt(c.priorMoraWeeks, 10) || 0);
+    var daysFromLast = daysBetween(lastPayDate);
+    var daysLate = daysFromLast + (priorWeeks * 7);
     var grace = Number(appData.config.graceDays) || 14;
-    var inMora = remaining > 0 && daysLate >= grace;
+    var inMora = remaining > 0 && (daysLate >= grace || priorWeeks > 0);
     var over200 = initial > 200;
 
     var unit = c.frequency === "QUINCENAL"
@@ -842,6 +851,7 @@
       streak: streak,
       isSoloInt: isSoloInt,
       streakLabel: streak + " " + unit,
+      priorWeeks: priorWeeks,
       daysLate: daysLate,
       inMora: inMora,
       over200: over200
@@ -969,7 +979,10 @@
         if (st.inMora) {
           var badge = document.createElement("span");
           badge.className = "mora-badge";
-          badge.textContent = "En mora (" + st.daysLate + " días)";
+          var totalMoraWks = Math.floor(st.daysLate / 7);
+          badge.textContent = st.priorWeeks > 0
+            ? "En mora (" + totalMoraWks + " sem / " + st.daysLate + " días)"
+            : "En mora (" + st.daysLate + " días)";
           card.appendChild(badge);
         }
 
@@ -1032,6 +1045,7 @@
     document.getElementById("recCap").value = "";
     document.getElementById("recIntDollar").value = "7";
     document.getElementById("recDate").value = todayIso();
+    document.getElementById("recPriorMoraWeeks").value = "0";
     document.getElementById("recNotes").value = "";
     toggleTypeFields();
     openBox("modalRecord");
@@ -1056,6 +1070,7 @@
     document.getElementById("recCap").value = c.opType !== "ARTEFACTO" ? (c.capital || 0) : "";
     document.getElementById("recIntDollar").value = (c.interestDollar !== undefined && c.interestDollar !== null) ? c.interestDollar : 7;
     document.getElementById("recDate").value = c.startDate || todayIso();
+    document.getElementById("recPriorMoraWeeks").value = c.priorMoraWeeks || 0;
     document.getElementById("recNotes").value = c.notes || "";
     toggleTypeFields();
     openBox("modalRecord");
@@ -1090,6 +1105,7 @@
       interestDollar: intDollar,
       frequency: document.getElementById("recFreq").value,
       startDate: document.getElementById("recDate").value || todayIso(),
+      priorMoraWeeks: Math.max(0, parseInt(document.getElementById("recPriorMoraWeeks").value, 10) || 0),
       notes: document.getElementById("recNotes").value.trim()
     };
 
@@ -1113,6 +1129,7 @@
         ex.interestDollar = payload.interestDollar;
         ex.frequency = payload.frequency;
         ex.startDate = payload.startDate;
+        ex.priorMoraWeeks = payload.priorMoraWeeks;
         ex.notes = payload.notes;
       }
     } else {
@@ -1130,6 +1147,7 @@
         interestDollar: payload.interestDollar,
         frequency: payload.frequency,
         startDate: payload.startDate,
+        priorMoraWeeks: payload.priorMoraWeeks,
         notes: payload.notes,
         payments: []
       });
@@ -1174,7 +1192,10 @@
     var mAlert = document.getElementById("detMoraAlert");
     if (st.inMora) {
       mAlert.style.display = "block";
-      mAlert.textContent = "Cliente en mora: lleva " + st.daysLate + " días sin abonos.";
+      var totalWks = Math.floor(st.daysLate / 7);
+      mAlert.textContent = st.priorWeeks > 0
+        ? "Cliente en mora: " + totalWks + " semana(s) acumuladas (" + st.daysLate + " días, incluye " + st.priorWeeks + " sem. previas)."
+        : "Cliente en mora: lleva " + st.daysLate + " días sin abonos.";
     } else mAlert.style.display = "none";
 
     var sAlert = document.getElementById("detSoloIntAlert");
@@ -1263,8 +1284,11 @@
     }
 
     if (key === "MORA") {
-      return "Hola " + c.name + ", te escribimos de CrediControl LISCANO. Notamos un retraso de " + st.daysLate +
-        " días en tu registro de " + itemTxt + ". Saldo pendiente: " + fmtMoney(st.remaining) +
+      var moraTxt = st.priorWeeks > 0
+        ? Math.floor(st.daysLate / 7) + " semanas (" + st.daysLate + " días)"
+        : st.daysLate + " días";
+      return "Hola " + c.name + ", te escribimos de CrediControl LISCANO. Notamos un retraso de " + moraTxt +
+        " en tu registro de " + itemTxt + ". Saldo pendiente: " + fmtMoney(st.remaining) +
         " | Interés " + freqTxt + ": " + fmtMoney(st.cycleInt) + ". ¿Coordinamos tu abono hoy?";
     }
     if (key === "SOLO_INTERES") {
@@ -1800,4 +1824,4 @@
 })();
 </script>
 </body>
-  </html>
+          </html>
